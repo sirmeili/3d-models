@@ -6,6 +6,8 @@ Holds a framed whiteboard calendar on top of plywood cubicle walls. One bracket 
 - **Calendar clip:** a C-channel with a floor that wraps the calendar's end edge (friction fit, 75 mm tall).
 - **Pivot:** print-in-place, fully captive and turns a full 360°, so a flat calendar can sit straight on one wall or span a corner at any angle (for example 45/45 or 30/60).
 
+**[▶ View in 3D](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/cubicle-calendar-bracket/manifest.json)**: opens in the [3D mockup viewer](https://github.com/sirmeili/3d-mockup-viewer), rendered live from the `.scad` file. Switch between the assembled preview and the pivot cut-away.
+
 ![Reference photo](images/reference-photo.jpg)
 
 ## Default dimensions

@@ -18,4 +18,5 @@ These models are designed in conversation with an agentic AI (Claude). The AI wr
 - A `part` selector covering: printable part(s), an assembled preview, a cut-away section where useful, and `test_*` coupons.
 - Fit-critical dimensions (gaps, clearances) are parameters, never hard-coded.
 - Print orientation is designed in from the start; the file outputs parts already oriented for the bed.
+- A `manifest.json` next to the `.scad` so the model opens in the [3D mockup viewer](https://github.com/sirmeili/3d-mockup-viewer); at least a `preview` part rendered from the `.scad`.
 - Comments explain *why* a feature exists, not just what it is.

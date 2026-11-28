@@ -6,9 +6,9 @@ Each model starts as a plain-language brief (and usually a photo), goes through 
 
 ## Models
 
-| Model | Description | Status |
-|---|---|---|
-| [Cubicle calendar bracket](models/cubicle-calendar-bracket/) | Holds a whiteboard calendar on top of cubicle walls, with a print-in-place 360° pivot so it can span a corner | Ready for test prints |
+| Model | Description | 3D view | Status |
+|---|---|---|---|
+| [Cubicle calendar bracket](models/cubicle-calendar-bracket/) | Holds a whiteboard calendar on top of cubicle walls, with a print-in-place 360° pivot so it can span a corner | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/cubicle-calendar-bracket/manifest.json) | Ready for test prints |
 
 ## Repo layout
 
@@ -18,10 +18,15 @@ models/
     <model>.scad      parametric source (open in OpenSCAD, use the Customizer)
     README.md         what it is, parameters, how to print
     DESIGN_LOG.md     brief → concept → iterations
+    manifest.json     loads the model in the 3D mockup viewer
     images/           reference photos, renders, prints
 templates/model/      starting point for a new model
 docs/workflow.md      how models are designed with an AI agent
 ```
+
+## View in 3D
+
+Every model opens in my [3D mockup viewer](https://github.com/sirmeili/3d-mockup-viewer) straight from this repo: use the **3D view** link in the table. The viewer renders the `.scad` file in the browser, so you can change parameters and re-render without installing anything.
 
 ## How to use a model
 

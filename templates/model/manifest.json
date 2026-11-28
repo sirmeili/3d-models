@@ -1,0 +1,19 @@
+{
+  "name": "<Model name>",
+  "up": "z",
+  "parts": [
+    {
+      "id": "preview",
+      "name": "Preview",
+      "group": "preview",
+      "material": "#7a9a6b",
+      "scad": {
+        "file": "<model>.scad",
+        "defines": { "part": "preview" }
+      }
+    }
+  ],
+  "groups": {
+    "preview": { "label": "Preview", "explode": [0, 0, 0] }
+  }
+}
