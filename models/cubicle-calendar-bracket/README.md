@@ -1,5 +1,7 @@
 # Cubicle calendar bracket
 
+<a href="https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/cubicle-calendar-bracket/manifest.json"><img src="images/preview.png" alt="Cubicle calendar bracket in the 3D mockup viewer (click to open)" width="480"></a>
+
 Holds a framed whiteboard calendar on top of plywood cubicle walls. One bracket goes at each end of the calendar.
 
 - **Wall strap:** an inverted U that slides down over the wall (friction fit, 75 mm deep).
