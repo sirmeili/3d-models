@@ -1,0 +1,12 @@
+# Exported meshes and slicer output (regenerate from .scad)
+*.stl
+*.3mf
+*.gcode
+*.bgcode
+exports/
+
+# OpenSCAD backups / editor and OS files
+*.scad~
+*.bak
+.DS_Store
+Thumbs.db
