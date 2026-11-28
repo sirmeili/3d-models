@@ -9,6 +9,7 @@ Each model starts as a plain-language brief (and usually a photo), goes through 
 | Model | Description | 3D view | Status |
 |---|---|---|---|
 | [Cubicle calendar bracket](models/cubicle-calendar-bracket/) | Holds a whiteboard calendar on top of cubicle walls, with a print-in-place 360° pivot so it can span a corner | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/cubicle-calendar-bracket/manifest.json) | Ready for test prints |
+| [Gridfinity shim bin](models/gridfinity-shim-bin/) | Open Gridfinity bin for flat printed shims, with slide-in tabbed dividers and an optional snap-on lid; any length in grid units | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/gridfinity-shim-bin/manifest.json) | Ready for test prints |
 
 ## Repo layout
 
