@@ -46,4 +46,6 @@ The calendar sits about 14 mm above the top of the wall.
 
 ## Status
 
-Designed and reviewed in OpenSCAD; awaiting first test prints. See [DESIGN_LOG.md](DESIGN_LOG.md) for how the design evolved.
+Printed and in use. My final fit was `wall_t` 18.2 mm, `cal_t` 11.2 mm and `pivot_clearance` 0.25 mm. These values are well off the measured sizes, and they depend on the wall, the calendar and the printer, so **print the test coupons and choose your own values** (widen the coupon ranges if you need to). See [DESIGN_LOG.md](DESIGN_LOG.md) for photos and how the design evolved.
+
+![The calendar held by a pair of brackets](images/in-use-front.webp)
