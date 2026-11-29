@@ -44,8 +44,32 @@ The pivot was inverted. The clip now has a round disc on a shaft, which the stra
 - **See-through rendering:** two cuts in the clip sat exactly on existing faces, which OpenSCAD's preview draws as holes. Both cuts now run slightly past those faces.
 - **Pivot box 0.35 mm too wide:** the disc's radius was a fixed parameter with the clearance added outside it. Now the box walls line up with the strap legs and the disc radius is calculated as `wall_t/2 - pivot_clearance`.
 
+## Round 6: test prints and in use
+
+I printed `test_all`, but the best wall and calendar fits fell outside the default coupon ranges. So I widened the ranges, printed extra coupons until I found the right fit, then printed a pair with those values. They work on my cubicle.
+
+| Parameter | Default | Measured | Chosen for my setup | Default coupon range |
+|---|---|---|---|---|
+| `wall_t` | 20 mm | 19.56 mm | **18.2 mm** | 19.4–20.2 mm |
+| `cal_t` | 10.5 mm | 10.31 mm | **11.2 mm** | 10.1–10.9 mm |
+| `pivot_clearance` | 0.35 mm | — | **0.25 mm** | 0.25–0.45 mm |
+
+What the numbers say:
+
+- **The wall gap ended up 1.36 mm *smaller* than the measured wall.** Most likely the 75 mm strap legs flex outward and pinch the plywood, so a gap smaller than the wall gives a firm grip.
+- **The calendar slot ended up 0.89 mm *larger* than the measured calendar.** The clip has a floor and an end cap, so it is stiffer than the strap, and the calendar frame needs room to slide in.
+- **The pivot turned freely at the tightest clearance tried.** The smallest coupon worked, so it may go even tighter.
+
+So measuring with calipers is only a starting point. The right gap depends on how the part flexes, not just on the size of what goes into it.
+
+**These values are for my wall, my calendar and my printer.** Wall boards, calendar frames and printers all vary, so anyone else should print `test_all` and choose their own values rather than copying these. Expect to widen the coupon ranges: `test_wall_gaps`, `test_cal_slots` and `test_clearances` are at the bottom of the `.scad` file's parameters.
+
+![Close-up: the strap on the plywood wall and the clip on the calendar's end](images/in-use-closeup.png)
+
+![The calendar held by a pair of brackets, one at each end](images/in-use-front.webp)
+
 ## Next
 
-- [ ] Print `test_all` and record the chosen values here.
-- [ ] Print a pair and test on the cubicle (straight wall and corner).
-- [ ] Add photos of the prints to `images/`.
+- [x] Print `test_all` and record the chosen values here.
+- [x] Print a pair and test on the cubicle.
+- [x] Add photos of the prints to `images/`.
