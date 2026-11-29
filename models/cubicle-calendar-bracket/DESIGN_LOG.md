@@ -68,6 +68,10 @@ So measuring with calipers is only a starting point. The right gap depends on ho
 
 ![The calendar held by a pair of brackets, one at each end](images/in-use-front.webp)
 
+## Multi-object export
+
+Added `plate` as another name for `pair`, so every model has a `plate` part. Each bracket is its own top-level object, so OpenSCAD with lazy-union exports them as two objects in a 3MF.
+
 ## Next
 
 - [x] Print `test_all` and record the chosen values here.

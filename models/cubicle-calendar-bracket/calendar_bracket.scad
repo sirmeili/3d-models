@@ -22,8 +22,8 @@
 // =====================================================================
 
 /* [What to render] */
-// bracket = one bracket in print orientation; pair = two (second mirrored); preview = assembled on ghost wall + calendar; section = cut-away to inspect the pivot; test_* = fit coupons
-part = "preview"; // [bracket, pair, preview, section, test_strap, test_clip, test_pivot, test_all]
+// bracket = one bracket in print orientation; pair / plate = two (second mirrored), one object each in a 3MF with lazy-union; preview = assembled on ghost wall + calendar; section = cut-away to inspect the pivot; test_* = fit coupons
+part = "preview"; // [bracket, pair, plate, preview, section, test_strap, test_clip, test_pivot, test_all]
 // Clip rotation shown in preview / section (deg)
 preview_angle = 60; // [-180:5:180]
 
@@ -236,7 +236,10 @@ module coupon_pivot(c) {
 if (part == "bracket") {
     print_orient() { strap_side(); clip_side(); }
 }
-else if (part == "pair") {
+// pair (alias plate, the name every model in this repo uses for "all
+// printable parts"): each bracket is its own top-level statement, so with
+// the lazy-union feature they export as two objects in a 3MF.
+else if (part == "pair" || part == "plate") {
     print_orient() { strap_side(); clip_side(); }
     translate([0, 2*(yoke_in(pivot_clearance)+t) + 10, 0])
         print_orient() mirror([0,1,0]) { strap_side(); clip_side(); }

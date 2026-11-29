@@ -16,6 +16,7 @@ These models are designed in conversation with an agentic AI (Claude). The AI wr
 
 - Single `.scad` file, parameters at the top, grouped for the Customizer.
 - A `part` selector covering: printable part(s), an assembled preview, a cut-away section where useful, and `test_*` coupons.
+- A `plate` part with every printable part, oriented and spaced apart. Each part is its own top-level statement (not wrapped in one module or `union()`), so a lazy-union 3MF export keeps them as separate objects.
 - Fit-critical dimensions (gaps, clearances) are parameters, never hard-coded.
 - Print orientation is designed in from the start; the file outputs parts already oriented for the bed.
 - A `manifest.json` next to the `.scad` so the model opens in the [3D mockup viewer](https://github.com/sirmeili/3d-mockup-viewer); at least a `preview` part rendered from the `.scad`.

@@ -33,8 +33,8 @@
 // =====================================================================
 
 /* [What to render] */
-// bin / dividers = printable parts; preview = bin + dividers + shims; section = cut-away; test_* = fit coupons
-part = "preview"; // [bin, dividers, lid, preview, preview_closed, preview_bin, preview_dividers, preview_shims, preview_lid, section, test_fit, test_divider, test_lid, test_all]
+// bin / dividers / lid = printable parts; plate = all three, laid out apart (one object each in a 3MF with lazy-union); preview = bin + dividers + shims; section = cut-away; test_* = fit coupons
+part = "preview"; // [bin, dividers, lid, plate, preview, preview_closed, preview_bin, preview_dividers, preview_shims, preview_lid, section, test_fit, test_divider, test_lid, test_all]
 
 /* [Bin size] */
 // Length in gridfinity units (6 = all five sizes in one bin; or e.g. 4 + 3 for two bins)
@@ -65,7 +65,7 @@ floor_t       = 1.2;   // floor above the feet
 /* [Divider slots] */
 slot_pitch      = 5;     // spacing of slots along the bin
 slot_depth      = 2;     // how far each slot goes into the side wall
-slot_clearance  = 0.3;   // slot width = divider_t + this (tune with test_fit)
+slot_clearance  = 0.2;   // slot width = divider_t + this (0.2 tested good; tune with test_fit)
 slot_end_margin = 4;     // keep slots this far from the end walls
 
 /* [Finger channel] */
@@ -77,6 +77,8 @@ finger_width   = 7;    // into the side wall (clipped to leave min_side_wall)
 divider_t      = 2;
 // Gap between divider edge and the bottom of each slot
 divider_fit    = 0.25;
+// 45 deg bevel on both faces of the bottom edge, so a divider self-centres in its slot
+divider_bevel  = 0.5;
 // Extra blank dividers on top of the ones bin_sizes needs
 extra_dividers = 0; // [0:1:10]
 // text = raised size label; blank = plain tab for a sticker; grab = tab with a finger hole
@@ -97,7 +99,10 @@ lid_fit      = 0.25;   // gap between the lid's locating ring and the stacking l
 latch_w      = 16;     // width of each latch tongue
 latch_t      = 2.0;    // tongue thickness (thinner = easier on/off)
 latch_drop   = 16;     // tongue tip sits this far below the rim (keeps the notch below the finger channel)
-latch_root_r = 1.5;    // fillet where the tongue meets the lid (spreads the bending stress)
+// Tongue thickens on its inner face toward the lid (spreads the bending stress at the root)
+latch_root_t   = 1.0;  // extra thickness where the tongue meets the lid
+latch_root_len = 4;    // ...tapering to the plain tongue over this length
+
 // Detent hook: sloped on both faces, so the lid snaps on and pulls straight off
 hook_d       = 1.2;    // how far the hook bites into the wall (more = firmer hold)
 // Retention face (top in use), degrees from horizontal. Must be >= 45 to print without supports; lower = firmer
@@ -248,7 +253,7 @@ module bin(gx, hu, slots, labels = [], latches = undef) {
 // Tongues sit in recesses with their outer face flush with the bin wall,
 // so the closed bin still fits the 42 mm grid.
 // Printed top-down, the tongues flex across layer lines (the weak way),
-// hence the thicker tongue, root fillets and a long free length.
+// hence the thicker tongue, root gussets and a long free length.
 
 // A latch = [x centre, side (+1 / -1 in Y), hook depth]
 function latch_list(gx) = [for (x = gx <= 3 ? [0] : [-outer(gx) / 4, outer(gx) / 4], s = [-1, 1]) [x, s, hook_d]];
@@ -282,27 +287,29 @@ module notch_2d(tip, d) {
     }
 }
 
-// Fillets (in X-Z) at the two top corners of a tongue, below Z = zt
-module root_fillets_2d(x, zt) {
-    r = latch_root_r;
-    for (sx = [-1, 1]) translate([x + sx * latch_w / 2, zt - r]) difference() {
-        translate([sx < 0 ? -r : 0, 0]) square([r, r + eps]);
-        translate([sx * r, 0]) circle(r = r);
-    }
+// Root gusset in (Y, Z): the tongue thickens on its INNER face toward the
+// lid, by latch_root_t at the lid's underside, tapering to nothing over
+// latch_root_len. Above the underside it runs back into the skirt at 45 deg,
+// so it prints unsupported. Being on the inner face it sits in the open
+// space of the stacking lip and needs no relief cut in the bin wall, so
+// nothing shows beside the tongue when the lid is on.
+module root_gusset_2d(zt) {
+    yi = tongue_y;                    // tongue inner face
+    ys = oy / 2 - lid_wall;           // skirt inner face
+    g  = latch_root_t;
+    polygon([[yi + eps, zt - latch_root_len], [yi - g, zt],
+             [ys + eps, zt + (ys - (yi - g))], [oy / 2 - 1, zt + (ys - (yi - g))],
+             [oy / 2 - 1, zt - latch_root_len]]);
 }
 
 module latch_pockets(hu, latches) {
     tip = latch_tip(hu);
     zt  = lip_top(hu);
-    r   = latch_root_r;
     for (L = latches) scale([1, L[1], 1]) {
         x = L[0];
         // tongue recess, extends 4 mm below the tip so a fingernail can reach it
         translate([x - latch_w / 2 - latch_clear, oy / 2 - pocket_d, tip - 4])
             cube([latch_w + 2 * latch_clear, pocket_d + 1, big]);
-        // relief for the root fillets at the top of the wall
-        translate([x - latch_w / 2 - r - latch_clear, oy / 2 - pocket_d, zt - r - 0.5])
-            cube([latch_w + 2 * (r + latch_clear), pocket_d + 1, big]);
         // V-notch for the hook
         translate([x - latch_w / 2 - latch_clear, tongue_y, 0])
             rotate([90, 0, 90]) linear_extrude(latch_w + 2 * latch_clear) notch_2d(tip, L[2]);
@@ -320,9 +327,16 @@ module lid_use(gx, hu, latches_in, labels = false) {
     top = zt + wall_h + lid_top_t;
     tip = latch_tip(hu);
     c = lid_fit;
-    r = latch_root_r;
+
     module slice(z, inset) translate([0, 0, z])
         rrect(ox - 2 * inset, oy - 2 * inset, max(gf_r - inset, 0.5), eps);
+    ring_in = 2.6 + c + 2;                      // ring inner face, inset from the outside
+    // sx x sy prism below the ring top, widened by f at 45 deg over its top f mm
+    module ring_cut(sx, sy, rr, f) hull() {
+        translate([0, 0, zt - 10]) rrect(sx, sy, max(rr, 0.5), eps);
+        translate([0, 0, zt + 0.5 - f]) rrect(sx, sy, max(rr, 0.5), eps);
+        translate([0, 0, zt + 0.5]) rrect(sx + 2 * f, sy + 2 * f, rr + f, eps);
+    }
     // shell: skirt + top, outer faces flush with the bin
     difference() {
         translate([0, 0, zt]) rrect(ox, oy, gf_r, wall_h + lid_top_t);
@@ -343,19 +357,22 @@ module lid_use(gx, hu, latches_in, labels = false) {
             slice(zt - 2.5, 0.7 + c);
             slice(zt - 4.4 + c, 2.6 + c);
         }
-        translate([0, 0, zt - 10]) rrect(ox - 2 * (2.6 + c + 2), oy - 2 * (2.6 + c + 2), 1, 20);
-        translate([0, 0, zt - 10]) rrect(ix(gx), iy, 0.8, 10 + 0.5 - eps);
+        // Both inner cuts flare out at 45 deg to meet the skirt's inner face
+        // at the ring's top, so (printed top-down) the ring grows out of the
+        // skirt at 45 deg instead of hanging off it as a flat ledge.
+        ring_cut(ox - 2 * ring_in, oy - 2 * ring_in, gf_r - ring_in, ring_in - lid_wall);
+        ring_cut(ix(gx), iy, 0.8, end_wall - lid_wall);
         for (L = latches) scale([1, L[1], 1])
-            translate([L[0] - latch_w / 2 - r - 0.5, oy / 2 - 6, zt - 10])
-                cube([latch_w + 2 * r + 1, 7, 10]);
+            translate([L[0] - latch_w / 2 - 1, oy / 2 - 6, zt - 10])
+                cube([latch_w + 2, 7, 10]);
     }
-    // tongues, root fillets, hooks
+    // tongues, root gussets, hooks
     for (L = latches) scale([1, L[1], 1]) {
         x = L[0];
         translate([x - latch_w / 2, tongue_y, tip])
-            cube([latch_w, latch_t, zt - tip + lid_wall]);
-        translate([0, tongue_y + latch_t, 0]) rotate([90, 0, 0])
-            linear_extrude(latch_t) root_fillets_2d(x, zt);
+            cube([latch_w, latch_t, zt - tip + 1]);   // gusset + skirt carry it above this
+        translate([x - latch_w / 2, 0, 0])
+            rotate([90, 0, 90]) linear_extrude(latch_w) root_gusset_2d(zt);
         translate([x - latch_w / 2, tongue_y, 0])
             rotate([90, 0, 90]) linear_extrude(latch_w) hook_2d(tip, L[2]);
     }
@@ -368,7 +385,8 @@ module lid(gx, hu, latches, labels = false) {
 }
 
 // Test lid / test bin: four latches on a 1-unit bin, one hook depth each
-test_dx = latch_w / 2 + latch_root_r + 1;
+// Same latch positions as the first test print (was latch_w/2 + fillet 1.5 + 1), so a new test lid fits an already-printed test bin
+test_dx = latch_w / 2 + 2.5;
 test_latches = [for (k = [0 : 1 : 3])
     [(k % 2 == 0 ? -1 : 1) * test_dx, k < 2 ? 1 : -1, test_hook_depths[k]]];
 
@@ -395,7 +413,15 @@ module divider_2d(hu, style) {
 
 // Printable divider, lying flat, label up
 module divider(hu, label = "", style = tab_style) {
-    linear_extrude(divider_t) divider_2d(hu, style);
+    b = min(divider_bevel, divider_t / 2 - 0.2);
+    difference() {
+        linear_extrude(divider_t) divider_2d(hu, style);
+        // bevels along the bottom edge (Y = 0), on the bed face and the top face
+        if (b > 0) for (zf = [0, 1])
+            translate([-big / 2, 0, zf * divider_t]) rotate([90, 0, 90]) linear_extrude(big)
+                polygon(zf == 0 ? [[-1, -1], [b, -1], [b, 0], [-1, b + 1]]
+                                : [[-1, 1], [b, 1], [b, 0], [-1, -b - 1]]);
+    }
     if (style == "text" && label != "")
         translate([0, div_h(hu) + tab_height / 2, divider_t - eps])
             linear_extrude(text_raise + eps)
@@ -432,12 +458,29 @@ test_slots = [for (k = [0 : 1 : len(test_clearances) - 1])
 module test_fit() bin(1, test_height_u, test_slots, [for (c = test_clearances) str(c)], test_latches);
 module test_divider() divider(test_height_u, "", "blank");
 
+// ---------------------------------------------------------------- plate
+// Every printable part, print-oriented and spaced apart: lid behind the
+// bin (+Y), dividers in front (-Y). Each part is its own top-level
+// statement, so OpenSCAD with the lazy-union feature exports them as
+// separate objects in a 3MF. Older versions merge them into one mesh,
+// which a slicer can still split ("Split to objects") since nothing touches.
+plate_gap = 10;
+div_pitch = div_h(height_u) + tab_height + 5;
+module all_dividers()
+    for (k = [0 : 1 : len(div_labels) - 1])
+        translate([0, k * div_pitch, 0]) divider(height_u, div_labels[k]);
+
 // ---------------------------------------------------------------- output
 if (part == "bin") main_bin();
-else if (part == "dividers")
-    for (k = [0 : 1 : len(div_labels) - 1])
-        translate([0, k * (div_h(height_u) + tab_height + 5), 0]) divider(height_u, div_labels[k]);
+else if (part == "dividers") all_dividers();
 else if (part == "lid") lid(grid_x, height_u, latch_list(grid_x));
+else if (part == "plate") {
+    main_bin();
+    translate([0, oy + plate_gap, 0]) lid(grid_x, height_u, latch_list(grid_x));
+    translate([0, -oy / 2 - plate_gap - len(div_labels) * div_pitch, 0]) all_dividers();
+    echo(str("Plate: ", outer(grid_x), " x ", 2 * oy + 2 * plate_gap + len(div_labels) * div_pitch,
+             " mm overall - more than one bed? Let the slicer arrange the objects across plates"));
+}
 else if (part == "preview") { main_bin(); preview_dividers(); shims(); }
 else if (part == "preview_closed") { main_bin(); preview_dividers(); shims(); lid_use(grid_x, height_u, latch_list(grid_x)); }
 else if (part == "preview_lid") lid_use(grid_x, height_u, latch_list(grid_x));

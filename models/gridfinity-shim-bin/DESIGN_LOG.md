@@ -59,8 +59,24 @@ I pointed out that the lid hooks were unprintable overhangs with the lid printed
 
 I asked for `lid_latches = false` to also give a lid without latches, for people who want a lid but don't need it secured. The setting now controls both sides: tongues on the lid and notches in the bin. Off gives a plain drop-on lid located by the stacking lip.
 
+## Round 8: plate export
+
+I wanted one export with every printable part as a separate object. Added `part = plate`: the bin, the lid (+Y) and the dividers (-Y), print-oriented and 10 mm apart. Each part is its own top-level statement, so OpenSCAD with lazy-union exports them as separate objects in a 3MF (the dividers come out as one object). In 2021.01 they merge into one mesh, but the slicer can split it because nothing touches.
+
+## Round 9: test print feedback
+
+I printed `test_all`. Findings:
+
+- **Lid overhangs.** The lid failed on the sides. Cause: printed top-down, the locating ring hung inward ~2.85 mm off the skirt with nothing under it (about 2000 mm² of flat overhang on the full lid). I asked for no overhangs and a 45° chamfer back wherever something steps inward. Fix: the ring's inner faces now flare out at 45° to meet the skirt, so the ring grows out of it. Remaining overhang on the full lid is under 1 mm².
+- **Gap beside the latches.** With the lid on it looked like it didn't close. The clips did register, and the 3D mockup showed why: the bin wall was notched away at the top corners of each tongue to clear the root fillets. On the 1-unit test bin those notches ran along almost the whole long side. Fix: the X-direction fillets are replaced by a gusset on the tongue's inner face (1 mm thicker at the root, tapering over 4 mm, joined to the skirt at 45°). It sits in the open space of the stacking lip, so the bin needs no relief cut and the top edge beside each tongue stays intact. Only the 0.3 mm flex slit along each tongue shows. A thicker root also helps more against bending than corner fillets did.
+- **Divider slots.** 0.2 mm clearance was perfect, now the default. I suggested a small angle on each side of the divider's bottom edge so it self-centres; added a 0.5 mm 45° bevel on both faces (`divider_bevel`).
+- **Hook depth.** I couldn't tell which of the four test latches was best, since they all clip at once, and wasn't sure what the numbers meant. They're how far each hook bites into the wall (mm). The README now says how to judge them one at a time: pull each tongue's tip outward until it lets go.
+
+The lid and test lid need reprinting to check the overhang fix and the new tongue root.
+
 ## Next
 
 - [x] Render and review in the viewer (exploded preview: bin, shims, dividers, lid)
-- [ ] Test prints (`test_all`): shim end clearance, slot clearance, baseplate fit, lid latch feel
+- [x] Test prints (`test_all`): slot clearance (0.2)
+- [ ] Reprint the test lid: overhang fix, tongue gusset, pick `hook_d`; also confirm shim end clearance and baseplate fit
 - [ ] Final print and photos

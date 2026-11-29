@@ -39,7 +39,7 @@ The calendar sits about 14 mm above the top of the wall.
 | `part` | Output |
 |---|---|
 | `bracket` | One bracket, print-oriented |
-| `pair` | Two brackets (second mirrored, which only matters if `cal_offset` ≠ 0) |
+| `pair` / `plate` | Two brackets (second mirrored, which only matters if `cal_offset` ≠ 0). Each comes out as its own object in a 3MF export when lazy-union is on (see the [main README](../../README.md#how-to-use-a-model)) |
 | `preview` | Assembled on a see-through wall and calendar, rotated by `preview_angle` |
 | `section` | Cut-away view of the pivot |
 | `test_strap`, `test_clip`, `test_pivot`, `test_all` | Labeled fit coupons |

@@ -31,10 +31,17 @@ Every model opens in my [3D mockup viewer](https://github.com/sirmeili/3d-mockup
 
 ## How to use a model
 
-1. Install [OpenSCAD](https://openscad.org/downloads.html) (2021.01 or newer).
+1. Install [OpenSCAD](https://openscad.org/downloads.html) (2021.01 or newer; see below for multi-object export).
 2. Open the model's `.scad` file and show the Customizer (**Window → Customizer**).
 3. Print the model's **test coupons** first (most models have a `test_*` option) and set the measured values.
 4. Pick the printable part, render (**F6**) and export the STL (**F7**).
+
+### Exporting all parts as separate objects
+
+Every model has a `part = plate` option with all the printable parts laid out together. To get each part as its own object in the slicer (its own settings, filament or plate):
+
+- **Newer OpenSCAD** (a development snapshot or a release after 2021.01): turn on **lazy-union** (Edit → Preferences → Features) and export as **3MF** (File → Export → Export as 3MF). Each part comes out as a separate object.
+- **OpenSCAD 2021.01:** this version always merges everything into one mesh. Export `plate` as usual and use your slicer's **Split to objects** command; the parts don't touch, so they split cleanly.
 
 ## Workflow
 
