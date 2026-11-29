@@ -17,7 +17,7 @@ An open Gridfinity bin for flat 3D-printed shims ([Flat Shims 1/4, 3/16, 1/8, 1/
 | `shim_end_clearance` | 1.0 | Per end; cavity is 103.6 mm |
 | `bin_sizes` | `[0,1,2,3,4]` | Which shim sizes go in this bin, front to back |
 | `slot_pitch` | 5 | Divider positions along the bin |
-| `slot_clearance` | 0.3 | Slot = divider + this. Tune with `test_fit` |
+| `slot_clearance` | 0.2 | Slot = divider + this. 0.2 tested good; tune with `test_fit` |
 | `lid_latches` | true | Latch pockets on the long walls. `false` = plain bin |
 | `tab_style` | text | `text` (raised size), `blank` (for a label), `grab` (finger hole) |
 
@@ -45,7 +45,9 @@ Other details:
 - Grip strength: `hook_d` (deeper = firmer), `latch_t` (thicker = stiffer) and the two angles.
 - The tongues sit flush in recesses, so the closed bin still fits the 42 mm grid.
 - The lid clears the divider tabs and the shims (`lid_headroom`).
-- The lid prints top-down, so the tongues flex across layer lines. They are 2 mm thick, 16 mm wide, filleted at the root and free over their full length. PETG is recommended for the lid.
+- The lid prints top-down, so the tongues flex across layer lines. They are 2 mm thick, 16 mm wide and free over their full length, and thicken by 1 mm on the inside toward the lid (`latch_root_t`) to spread the bending stress at the root. PETG is recommended for the lid.
+- The lid prints without supports: the locating ring and the tongue roots grow out of the skirt at 45°.
+- With the lid on you'll see a thin slit down each side of every tongue. That's the clearance that lets the tongue flex; the lid itself sits down fully on the bin.
 - `lid_latches = false` gives a plain drop-on lid (still located by the stacking lip, no tongues) and a bin with no notches. Use it if you want a dust cover rather than a travel lid, or no lid at all. With `true`, the bin is the same apart from small recesses on the outside of the long walls, and works fine on its own.
 
 ## Printing
@@ -56,7 +58,7 @@ Other details:
   - a shim drops in with a little play (`shim_end_clearance`);
   - the divider slides into the slots without forcing. Slot clearances increase in +X and each one is engraved on the floor; set `slot_clearance` to the best one.
   - it seats on your baseplate;
-  - the test lid snaps on and pulls off with the grip you want. It has four latches with different hook depths (`test_hook_depths`, engraved on the lid top); set `hook_d` to your favourite.
+  - the test lid snaps on and pulls off with the grip you want. Its four latches have different hook depths: how far (in mm) each hook bites into the bin wall, engraved on the lid top next to it (`test_hook_depths`). With the lid on, pull each tongue's tip outward with a fingernail until it lets go: the deeper hooks take more force and snap back more firmly. Pick the shallowest one that still feels secure and set `hook_d` to it.
 - The thick side walls are solid in the model; your slicer's sparse infill keeps them light.
 
 ## Part options
@@ -64,8 +66,9 @@ Other details:
 | `part` | Output |
 |---|---|
 | `bin` | Printable bin |
-| `dividers` | One divider per compartment break, labelled, plus `extra_dividers` blanks |
+| `dividers` | One divider per compartment break, labelled, plus `extra_dividers` blanks. The bottom edge is bevelled on both faces (`divider_bevel`) so it self-centres as it drops into a slot |
 | `lid` | Printable lid |
+| `plate` | Bin, lid and dividers together, already oriented and spaced apart. Exported as 3MF with lazy-union on, each part is its own object (see the [main README](../../README.md#how-to-use-a-model)). At 6 units this is bigger than one bed, so let the slicer spread the parts across plates |
 | `preview` | Bin + dividers + shims, laid out automatically |
 | `preview_closed` | Same, with the lid on |
 | `section` | Cut-away of the preview |
