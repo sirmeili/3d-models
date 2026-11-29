@@ -22,6 +22,7 @@ One-paragraph description: what it does and where it goes.
 
 | `part` | Output |
 |---|---|
+| `plate` | Every printable part, oriented and spaced apart (one object each in a 3MF with lazy-union) |
 | | |
 
 ## Status
