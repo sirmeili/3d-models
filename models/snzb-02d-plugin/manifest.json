@@ -1,0 +1,91 @@
+{
+  "name": "Sonoff SNZB-02D hygrometer-holder plugin",
+  "up": "z",
+  "parts": [
+    {
+      "id": "plugin",
+      "name": "Plugin",
+      "group": "plugin",
+      "material": "finish",
+      "scad": {
+        "file": "snzb_plugin.scad",
+        "defines": {
+          "part": "preview_plugin"
+        }
+      }
+    },
+    {
+      "id": "sensor",
+      "name": "SNZB-02D (dummy)",
+      "group": "sensor",
+      "material": "#eeeeee",
+      "scad": {
+        "file": "snzb_plugin.scad",
+        "defines": {
+          "part": "preview_sensor"
+        }
+      }
+    },
+    {
+      "id": "socket",
+      "name": "Holder Base socket (stand-in)",
+      "group": "socket",
+      "material": "#9a9a9a",
+      "scad": {
+        "file": "snzb_plugin.scad",
+        "defines": {
+          "part": "preview_socket"
+        }
+      }
+    },
+    {
+      "id": "section",
+      "name": "Section",
+      "group": "section",
+      "material": "#9a7aa6",
+      "scad": {
+        "file": "snzb_plugin.scad",
+        "defines": {
+          "part": "section"
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "plugin-print",
+      "name": "Plugin (print)",
+      "file": "plugin.stl",
+      "group": "plugin-print",
+      "material": "#7a8a9a",
+      "hidden": true,
+      "omit": true
+    },
+    {
+      "id": "test-all",
+      "name": "Test all",
+      "file": "test-all.stl",
+      "group": "test-all",
+      "material": "#6da69e",
+      "hidden": true,
+      "omit": true
+    }
+  ],
+  "groups": {
+    "plugin": {
+      "label": "Plugin",
+      "explode": [0, 0, 0]
+    },
+    "sensor": {
+      "label": "Sensor",
+      "explode": [0, -40, 0]
+    },
+    "socket": {
+      "label": "Base socket",
+      "explode": [0, 0, -25]
+    },
+    "section": {
+      "label": "Section",
+      "explode": [0, 0, 0]
+    }
+  }
+}
