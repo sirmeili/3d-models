@@ -24,6 +24,7 @@ models/
     images/           reference photos, renders, prints
 templates/model/      starting point for a new model
 docs/workflow.md      how models are designed with an AI agent
+3d-models.json        repo settings read by the 3d-model agent skill
 ```
 
 ## View in 3D

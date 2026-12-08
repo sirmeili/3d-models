@@ -1,0 +1,12 @@
+{
+  "models_dir": "models",
+  "default_branch": "main",
+  "publish": "pr",
+  "license": "CC-BY-NC-4.0",
+  "raw_base": "https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main",
+  "viewer": {
+    "name": "3D Mockup Viewer",
+    "url_template": "https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest={manifest_url}",
+    "manifest_docs": "https://github.com/sirmeili/3d-mockup-viewer/blob/main/docs/manifest.md"
+  }
+}
