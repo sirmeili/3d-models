@@ -1,0 +1,156 @@
+{
+  "name": "Sonoff SNZB-02D holder for the filament-box corner piece",
+  "up": "z",
+  "parts": [
+    {
+      "id": "holder",
+      "name": "Holder",
+      "group": "holder",
+      "material": "#e39b3b",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "preview_holder"
+        }
+      }
+    },
+    {
+      "id": "block",
+      "name": "Screw block",
+      "group": "block",
+      "material": "#5fae6e",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "preview_block"
+        }
+      }
+    },
+    {
+      "id": "sensor",
+      "name": "SNZB-02D (dummy)",
+      "group": "sensor",
+      "material": "#eeeeee",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "preview_sensor"
+        }
+      }
+    },
+    {
+      "id": "corner",
+      "name": "Corner piece tab (stand-in)",
+      "group": "corner",
+      "material": "#5b7fa8",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "preview_corner"
+        }
+      }
+    },
+    {
+      "id": "wall",
+      "name": "Box wall (stand-in)",
+      "group": "wall",
+      "material": "#cfe6f2",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "preview_wall"
+        }
+      }
+    },
+    {
+      "id": "section",
+      "name": "Section",
+      "group": "section",
+      "material": "#9a7aa6",
+      "scad": {
+        "file": "snzb_corner.scad",
+        "defines": {
+          "part": "section"
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "holder-print",
+      "name": "Holder (print)",
+      "file": "holder.stl",
+      "group": "holder-print",
+      "material": "#7a8a9a",
+      "hidden": true,
+      "omit": true
+    },
+    {
+      "id": "block-print",
+      "name": "Screw block (print)",
+      "file": "block.stl",
+      "group": "block-print",
+      "material": "#7a8a9a",
+      "hidden": true,
+      "omit": true
+    },
+    {
+      "id": "test-all",
+      "name": "Test all",
+      "file": "test-all.stl",
+      "group": "test-all",
+      "material": "#6da69e",
+      "hidden": true,
+      "omit": true
+    }
+  ],
+  "groups": {
+    "holder": {
+      "label": "Holder",
+      "explode": [
+        0,
+        25,
+        0
+      ]
+    },
+    "block": {
+      "label": "Screw block",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    "sensor": {
+      "label": "Sensor",
+      "explode": [
+        0,
+        40,
+        -20
+      ]
+    },
+    "corner": {
+      "label": "Corner tab",
+      "explode": [
+        0,
+        -20,
+        0
+      ]
+    },
+    "wall": {
+      "label": "Box wall",
+      "explode": [
+        0,
+        -40,
+        0
+      ]
+    },
+    "section": {
+      "label": "Section",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

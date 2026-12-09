@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560"><rect width="900" height="560" fill="#fff"/><text x="20.0" y="30.0" font-size="16" text-anchor="start" font-weight="bold" fill="#222" font-family="Segoe UI,Arial">Air vent clearance (section through the middle; sensor_h 52.5 is still a guess)</text>
+<text x="50.0" y="66.0" font-size="16" text-anchor="start" font-weight="bold" fill="#222" font-family="Segoe UI,Arial">Now</text>
+<rect x="352.5" y="66.0" width="28.0" height="364.0" fill="#cfe6f2" stroke="#7aa" stroke-width="1" fill-opacity="1"/>
+<rect x="291.0" y="66.0" width="61.5" height="111.3" fill="#5b7fa8" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="229.4" y="66.0" width="61.6" height="231.7" fill="#5fae6e" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="291.0" y="181.5" width="58.7" height="116.2" fill="#5fae6e" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="60.0" y="253.6" width="56.0" height="176.4" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="60.0" y="190.6" width="168.0" height="98.0" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="226.6" y="211.6" width="123.1" height="56.0" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="116.7" y="325.0" width="217.0" height="105.0" fill="#d8d8d8" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="211.2" y="325.0" width="18.9" height="12.6" fill="#555" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<line x1="220.2" y1="325.0" x2="220.2" y2="288.6" stroke="#c00" stroke-width="1.2"/>
+<text x="208.2" y="311.8" font-size="13" text-anchor="end" font-weight="bold" fill="#c00" font-family="Segoe UI,Arial">2.6 mm</text>
+<text x="242.0" y="316.3" font-size="12" text-anchor="start" font-weight="normal" fill="#c00" font-family="Segoe UI,Arial">2.0</text>
+<line x1="236.4" y1="325.0" x2="236.4" y2="297.7" stroke="#c00" stroke-width="1.2"/>
+<text x="220.2" y="357.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">air vent</text>
+<text x="88.0" y="448.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">plate</text>
+<text x="228.0" y="402.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">sensor</text>
+<text x="260.2" y="94.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#fff" font-family="Segoe UI,Arial">block</text>
+<text x="321.8" y="94.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#fff" font-family="Segoe UI,Arial">tab</text>
+<text x="366.5" y="448.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">wall</text>
+<text x="510.0" y="66.0" font-size="16" text-anchor="start" font-weight="bold" fill="#222" font-family="Segoe UI,Arial">Holder hung 4 mm lower (arm_raise = 4)</text>
+<rect x="812.5" y="66.0" width="28.0" height="364.0" fill="#cfe6f2" stroke="#7aa" stroke-width="1" fill-opacity="1"/>
+<rect x="751.0" y="66.0" width="61.5" height="55.3" fill="#5b7fa8" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="689.4" y="66.0" width="61.6" height="175.7" fill="#5fae6e" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="751.0" y="125.5" width="58.7" height="116.2" fill="#5fae6e" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="520.0" y="232.6" width="56.0" height="197.4" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="520.0" y="134.6" width="168.0" height="98.0" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="686.6" y="155.6" width="123.1" height="56.0" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="520.0" y="232.6" width="56.0" height="21.0" fill="#e39b3b" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="576.7" y="325.0" width="217.0" height="105.0" fill="#d8d8d8" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<rect x="671.2" y="325.0" width="18.9" height="12.6" fill="#555" stroke="#333" stroke-width="1" fill-opacity="1"/>
+<line x1="680.2" y1="325.0" x2="680.2" y2="232.6" stroke="#c00" stroke-width="1.2"/>
+<text x="668.2" y="283.8" font-size="13" text-anchor="end" font-weight="bold" fill="#c00" font-family="Segoe UI,Arial">6.6 mm</text>
+<text x="702.0" y="288.4" font-size="12" text-anchor="start" font-weight="normal" fill="#c00" font-family="Segoe UI,Arial">5.9</text>
+<line x1="696.4" y1="325.0" x2="696.4" y2="241.7" stroke="#c00" stroke-width="1.2"/>
+<text x="680.2" y="357.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">air vent</text>
+<text x="548.0" y="448.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">plate</text>
+<text x="688.0" y="402.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">sensor</text>
+<text x="720.2" y="94.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#fff" font-family="Segoe UI,Arial">block</text>
+<text x="781.8" y="94.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#fff" font-family="Segoe UI,Arial">tab</text>
+<text x="826.5" y="448.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">wall</text>
+<text x="20.0" y="535.0" font-size="13" text-anchor="start" font-weight="normal" fill="#222" font-family="Segoe UI,Arial">The vent is under the shoulder and the block. Air can only reach it through the 2 to 2.6 mm gap, from the sides.</text></svg>
