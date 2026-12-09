@@ -11,6 +11,7 @@ Each model starts as a plain-language brief (and usually a photo), goes through 
 | [Cubicle calendar bracket](models/cubicle-calendar-bracket/) | Holds a whiteboard calendar on top of cubicle walls, with a print-in-place 360° pivot so it can span a corner | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/cubicle-calendar-bracket/manifest.json) | Ready for test prints |
 | [Gridfinity shim bin](models/gridfinity-shim-bin/) | Open Gridfinity bin for flat printed shims, with slide-in tabbed dividers and an optional snap-on lid; any length in grid units | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/gridfinity-shim-bin/manifest.json) | Ready for test prints |
 | [SNZB-02D holder plugin](models/snzb-02d-plugin/) | Holds a Sonoff SNZB-02D sensor in a filament box; plugs into the Holder Base of the Printables modular hygrometer holder, with magnets holding the sensor. Remix, CC BY-NC-SA 4.0 | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/snzb-02d-plugin/manifest.json) | Tested |
+| [SNZB-02D corner-piece holder](models/snzb-02d-corner/) | The same SNZB-02D holder, pushed into a screw block on the filament box's inner corner piece; pulls straight out for battery changes. CC BY-NC-SA 4.0 | [Open](https://sirmeili.github.io/3d-mockup-viewer/openscad/viewer.html?manifest=https://raw.githubusercontent.com/sirmeili/3d-models/refs/heads/main/models/snzb-02d-corner/manifest.json) | Printed and in use |
 
 ## Repo layout
 
@@ -53,4 +54,4 @@ See [docs/workflow.md](docs/workflow.md) for how these models are made with an a
 
 [CC BY-NC 4.0](LICENSE): free to use, print, and remix for non-commercial purposes with credit.
 
-Exceptions: remixes of other people's designs carry the license their sources require, stated in a `LICENSE.md` in the model's folder (currently [SNZB-02D holder plugin](models/snzb-02d-plugin/LICENSE.md), CC BY-NC-SA 4.0).
+Exceptions: remixes of other people's designs carry the license their sources require, stated in a `LICENSE.md` in the model's folder (currently [SNZB-02D holder plugin](models/snzb-02d-plugin/LICENSE.md) and [SNZB-02D corner-piece holder](models/snzb-02d-corner/LICENSE.md), both CC BY-NC-SA 4.0).
