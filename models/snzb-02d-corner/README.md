@@ -30,13 +30,12 @@ It's a variant of the [SNZB-02D holder plugin](../snzb-02d-plugin/), with the sa
 - **The grip:** the slot is solid. The arm has low round **crush ribs** along it: three on each broad face and one on each edge. They're 0.04 mm bigger than the slot (`rib_crush`, picked from a test print), so they squash as the arm slides in. That leaves no gap to wobble in, and friction holds the arm. The ribs fade out near the arm end, so it starts into the slot easily.
   - The slot carries the sensor's weight, because the weight pulls across the arm, not along it. The ribs only have to stop the arm sliding back out.
   - Nothing has to spring back. (Spring fingers with a snap bump were tried first, and took a set after a few clicks.)
-- **The shoulder:** behind the block, the arm thickens into a shoulder that stops against the block's back face, so the arm always goes in to the same depth. It's rounded, with a softened top edge, and flares out into the edge rim.
-- **Air vent and the neck:** the sensor fills the whole plate (its bezel has the plate's outline) and breathes through a vent on its top face. So the arm sits above the plate on a flat **neck**, behind the sensor, and the shoulder and block stay `vent_clear` (5 mm) above the sensor's top. The render echoes the gap. The holder hangs about 8 mm lower than it would with the arm on the plate's edge.
+- **The shoulder:** behind the block, the arm thickens into a shoulder that stops against the block's back face, so the arm always goes in to the same depth. It's rounded, with a softened top edge, and flares out where it meets the neck and gusset.
+- **Air vent and the neck:** the sensor fills the whole plate (its bezel has the plate's outline) and breathes through a vent on its top face. So the arm sits above the plate on a flat **neck**, behind the sensor, and the shoulder and block stay `vent_clear` (5 mm) above the sensor's top. The render echoes the gap.
 - **Gusset:** a curved fillet in the corner between the shoulder's face toward the sensor and the neck, for a stronger transition. It's as big as fits under the shoulder's top (radius ~3.7, ending about 2 mm above the sensor). It narrows going up, from the neck's width to the arm's, with the shoulder's rounded corners, and the shoulder's sides taper at the same rate, so neck, gusset and shoulder run into each other. It curves down to 0.8 mm above the sensor's top (`gusset_clear`) and stays below the bezel and the vent, so the air gap over the vent is unchanged. Its curved face looks up as printed: no supports.
 
 <img src="images/gusset-section.png" alt="Close-up section: shoulder, curved gusset down to just above the sensor, arm in the block's slot, open gap over the sensor" width="360">
 
-- **Edge rim (off by default):** `hood = true` adds a rim along the plate's outer edge near the top. Now that the shoulder sits up on the neck, it no longer meets the rim, and the rim would sit under the bezel's edge, so it's off.
 - **Sensor position:** `sensor_setback` sets where the sensor's front sits relative to the corner tab's nut face. The sensor front's distance from the box wall is `corner_t` + `sensor_setback`, so −3 gives 1.4 mm. The render echoes it.
 
 ## Default dimensions
@@ -45,7 +44,7 @@ It's a variant of the [SNZB-02D holder plugin](../snzb-02d-plugin/), with the sa
 |---|---|---|
 | `sensor_t` | 15.5 | Measured: 5 mm body in the cradle + 10.5 mm bezel |
 | `sensor_setback` | −3 | Sensor front 1.4 mm from the box wall |
-| `bezel_grow`, `bezel_t` | 0, 10.5 | Dummy sensor: the bezel has the plate's outline (+ `bezel_grow`); the back body fills the cradle pocket |
+| `bezel_t` | 10.5 | Dummy sensor: the bezel has the plate's outline; the back body fills the cradle pocket |
 | `vent_from_back`, `vent_t`, `vent_w` | 6.75, 1.35, 8.8 | Measured: the air vent on the sensor's top face |
 | `vent_clear` | 5 | Open space between the sensor's top and the block/shoulder. Sets how low the holder hangs |
 | `gusset`, `gusset_clear` | true, 0.8 | Curved gusset under the shoulder; stops this far above the sensor's top |
@@ -59,8 +58,6 @@ It's a variant of the [SNZB-02D holder plugin](../snzb-02d-plugin/), with the sa
 | `rib_r`, `rib_xs`, `rib_lead` | 0.6, [−8, 0, 8], 2 | Rib radius, positions on the broad faces, fade-out length |
 | `shoulder_d`, `shoulder_gap` | 1.5, 0.1 | Shoulder: extra thickness each side; gap to the block when fully in |
 | `shoulder_r`, `shoulder_flare`, `shoulder_chamfer` | 1.5, 3, 0.4 | Shoulder shape: rounded corners, flare at the plate, softened top edge |
-| `hood`, `hood_wall`, `hood_inset`, `hood_h` | false, 2, 0.5, 5 | Edge rim (off): width, overlap onto the plate, height above the plate |
-| `hood_full`, `hood_end` | 8, 22 | Rim full height to this far below the plate's top edge, then sloping away to nothing |
 | `slot_wall`, `slot_side_wall` | 2, 3.8 | Plastic above/below and either side of the slot |
 | `nut_flats` × `nut_depth` | 5.6 × 2.8 | Tested with `test_nuts` (5.7 was loose) |
 | `box_wall_t` | 3.6 | Box wall, worked out from an M3 × 8 ending at the corner tab's nut. Only used for the screw echo |
@@ -82,12 +79,16 @@ It's a variant of the [SNZB-02D holder plugin](../snzb-02d-plugin/), with the sa
 
 ### Test prints first: `part = test_all`
 
+<img src="images/test-all.png" alt="test_all plate: rib test block and stub, cradle, nut pocket bar and magnet slot bar" width="420">
+
 - **`test_ribs`:** one solid screw block (engraved "ribs") and an arm stub for each value in `test_rib_crushes` (now just 0.04; tested 0.04 to 0.3), engraved. Each stub includes the top of the shoulder.
   - Push each stub in until the shoulder stops it. Bigger number = tighter.
   - Pick the one that goes in with a firm push, doesn't wobble, and pulls out by hand. Set `rib_crush` to it.
   - Try each stub only a few times: the ribs squash a little more every time, so the first push is the true feel.
   - The block is a finished screw block, so keep it.
-- `test_nuts`, `test_cradle` and `test_magnet_slots` are still there if you need them; they aren't in `test_all`.
+- **`test_nuts`:** a bar of nut pockets, 5.6 to 5.9 across the flats. Pick the smallest one a nut presses into and stays in; set `nut_flats` to it.
+- **`test_magnet_slots`:** a bar of side-loading magnet slots with bumps of 0.15 to 0.3. Pick the one that holds a magnet without it falling out; set `slot_bump_h`.
+- **`test_cradle`:** the bottom 28 mm of the holder. Check the sensor sits in the cradle and tilts in and out.
 
 ## Part options
 
@@ -103,7 +104,7 @@ It's a variant of the [SNZB-02D holder plugin](../snzb-02d-plugin/), with the sa
 | `test_nuts` | Nut pocket bar, 5.6 to 5.9 across the flats |
 | `test_magnet_slots` | Side-loading magnet slot bar |
 | `test_cradle` | The bottom 28 mm of the holder |
-| `test_all` | `test_ribs` |
+| `test_all` | All four coupons on one plate |
 
 The corner piece isn't included (see Credits). Its tab and the box wall in the preview are simple stand-ins. The real corner piece was checked against both parts in OpenSCAD, and nothing touches.
 

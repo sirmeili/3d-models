@@ -55,8 +55,7 @@ sensor_t = 15.5;
 // Sensor front to box wall = corner_t + sensor_setback
 sensor_setback = -3;
 // The sensor fills the original mount: its bezel has the plate's outline, and its back body
-// (sensor_t - bezel_t deep) sits in the cradle pocket. Bezel outline = plate outline + this
-bezel_grow = 0;
+// (sensor_t - bezel_t deep) sits in the cradle pocket
 bezel_t = 10.5;           // measured
 // Air vent on the sensor's top face (measured): starts this far from the sensor's back,
 // this tall (front to back) and this wide. Shown on the dummy sensor; the gap above it is echoed
@@ -126,17 +125,6 @@ shoulder_chamfer = 0.4;   // softened top edge
 // It stops gusset_clear above the sensor's top and stays below the sensor's bezel and vent
 gusset = true;
 gusset_clear = 0.8;
-
-/* [Edge rim] */
-// The shoulder carried on along the plate's outer edge, round the top and down both sides,
-// sloping away to nothing. It sits on the edge, well clear of the sensor
-hood = false;
-hood_wall = 2;            // width: hood_inset over the plate's edge, the rest outside it
-hood_inset = 0.5;         // overlap onto the plate, so it fuses
-hood_h = 5;               // height above the plate
-// Full height down to this far below the plate's top edge, then slopes down to nothing by hood_end
-hood_full = 8;
-hood_end = 22;
 
 /* [Screw and nut] */
 screw_d = 3.4;            // M3 clearance
@@ -210,10 +198,10 @@ wall_z = face_z + corner_t;                      // box wall's inside surface
 front_z = wall_z - wall_clear;                   // block's lower part, front face
 arm_end_z = wall_z - arm_wall_gap;
 // --- along Y
-sensor_top = plate_h + bezel_grow;               // bezel top (the plate's top edge)
+sensor_top = plate_h;                            // bezel top = the plate's top edge
 // The arm sits high enough that the block's underside is vent_clear above the sensor;
-// a flat neck joins it to the plate. Never lower than the plate's top edge
-arm_y0 = max(plate_h - 1, sensor_top + vent_clear + arm_clear_t / 2 + slot_wall);
+// a flat neck joins it to the plate
+arm_y0 = sensor_top + vent_clear + arm_clear_t / 2 + slot_wall;
 neck_y0 = plate_h - 4;                           // neck starts on the plate, so it fuses
 arm_y1 = arm_y0 + arm_t;
 aslot_w = arm_w + arm_clear_w;                  // arm slot in the block
@@ -238,8 +226,7 @@ echo(str("Screw (box wall ", box_wall_t, " + corner tab ", corner_t, " + block "
          "; aim for at least ", screw_reach + 1.5, " (3 threads), up to ", screw_full + 1.5, " is fine"));
 // what sits right over the vent: the shoulder (up to its top) or the block (beyond it)
 vent_gap = (vent_z0 < back_z - shoulder_gap ? (arm_y0 + arm_y1) / 2 - arm_t / 2 - shoulder_d : block_y0) - sensor_top;
-echo(str("Air vent: ", vent_gap, " mm open above it (shoulder/block). The holder hangs ",
-         arm_y0 - (plate_h - 1), " mm lower than with the arm on the plate's edge"));
+echo(str("Air vent: ", vent_gap, " mm open above it (shoulder/block)"));
 echo(str("Sensor front is ", wall_z - sensor_front, " mm from the box wall; sensor top ",
          block_y0 - sensor_top, " mm below the screw block"));
 if (block_above_hole > corner_flat_above)
@@ -250,12 +237,6 @@ if (back_z - shoulder_gap - plate_t < 3.5)
     echo(str("WARNING: the shoulder is only ", back_z - shoulder_gap - plate_t, " mm tall above the neck - block_t is too thick"));
 if (block_t - nut_depth < 1.2)
     echo(str("WARNING: only ", block_t - nut_depth, " mm between the nut and the corner tab"));
-if (hood && plate_t + hood_h > back_z - 0.5)
-    echo("WARNING: the hood reaches the screw block's back face - lower hood_h");
-if (hood_end <= hood_full)
-    echo("WARNING: hood_end must be more than hood_full");
-if (hood && plate_h - hood_end < magnet_y + slot_w / 2 + 1)
-    echo("WARNING: the edge rim reaches down to the magnet slot mouths - lower hood_end");
 if (gusset && plate_t + gusset_r > plate_t + 0.05 + sensor_t - bezel_t)
     echo("WARNING: the gusset reaches the bezel's height - raise gusset_clear");
 if (sensor_top > block_y0 - 1)
@@ -270,7 +251,7 @@ if (shoulder_d - arm_clear_t / 2 - shoulder_chamfer < 0.6)
     echo("WARNING: less than 0.6 mm of the shoulder's top bears on the block - raise shoulder_d");
 if (rib_crush > rib_r)
     echo("WARNING: rib_crush is bigger than rib_r - the ribs would be wider than they are round");
-if (!hood && plate_t + shoulder_flare > back_z - shoulder_gap - shoulder_chamfer)
+if (plate_t + shoulder_flare > back_z - shoulder_gap - shoulder_chamfer)
     echo("WARNING: the shoulder's flare runs into its top - lower shoulder_flare");
 if (slot_floor < 0.6)
     echo(str("WARNING: only ", slot_floor, " mm of plastic behind the magnet channel"));
@@ -386,47 +367,25 @@ module shoulder(t, yc) {
     th = t + 2 * shoulder_d;
     top = back_z - shoulder_gap;
     c = shoulder_chamfer;
-    zf = hood ? plate_t + hood_h : plate_t;          // flared part: up to the hood's top, if any
     // full arm width from here up; with the gusset, the flare narrows over the gusset's height
     // so the shoulder's sides carry straight on from the gusset's
-    zn = min(zf + (gusset_on && !hood ? max(shoulder_flare, gusset_r) : shoulder_flare), top - c - eps);
+    zn = min(plate_t + (gusset_on ? max(shoulder_flare, gusset_r) : shoulder_flare), top - c - eps);
     translate([0, yc, 0]) hull() {
-        rrect(arm_w + 2 * shoulder_flare, th, shoulder_r, 0, zf);
+        rrect(arm_w + 2 * shoulder_flare, th, shoulder_r, 0, plate_t);
         rrect(arm_w, th, shoulder_r, zn, top - c - zn);
         rrect(arm_w - 2 * c, th - 2 * c, shoulder_r - c, top - eps, eps);
     }
 }
 
-// The sensor seen from the front: bezel (the plate's outline) and back body (the cradle pocket)
-module bezel_2d() offset(delta = bezel_grow) plate_2d();
-module body_2d() intersection() { offset(delta = -0.2) pocket_2d(); bezel_2d(); }
+// The sensor's back body, seen from the front (the cradle pocket); its bezel is the plate's outline
+module body_2d() intersection() { offset(delta = -0.2) pocket_2d(); plate_2d(); }
 
 // Neck: a flat strip from the plate's top edge up to the arm, as wide as the shoulder's flare,
 // behind the sensor (plate_t thick), so it covers nothing
 module neck()
-    if (arm_y0 > plate_h - 1)
-        linear_extrude(plate_t)
-            translate([0, (neck_y0 + arm_y0 + 1) / 2])
-                offset(r = shoulder_r) square([arm_w + 2 * shoulder_flare - 2 * shoulder_r, arm_y0 + 1 - neck_y0 - 2 * shoulder_r], center = true);
-
-// Edge rim: a band along the plate's outer edge near the top, full height for hood_full
-// below the top edge, then sloping down to the bed by hood_end (so the part outside the
-// plate fades out too). Its top is a gentle slope,
-// so it prints without supports. It stays off the plate face where the sensor sits.
-module hood() {
-    y_full = plate_h - hood_full;
-    y_end = plate_h - hood_end;
-    intersection() {
-        linear_extrude(plate_t + hood_h)
-            intersection() {
-                difference() { offset(r = hood_wall - hood_inset) plate_2d(); offset(delta = -hood_inset) plate_2d(); }
-                translate([-big / 2, y_end]) square([big, big]);
-            }
-        // side profile (Y, Z), run along X
-        rotate([90, 0, 90]) translate([0, 0, -big / 2]) linear_extrude(big)
-            polygon([[y_end, 0], [y_full, plate_t + hood_h], [big, plate_t + hood_h], [big, 0]]);
-    }
-}
+    linear_extrude(plate_t)
+        translate([0, (neck_y0 + arm_y0 + 1) / 2])
+            offset(r = shoulder_r) square([arm_w + 2 * shoulder_flare - 2 * shoulder_r, arm_y0 + 1 - neck_y0 - 2 * shoulder_r], center = true);
 
 // Gusset: a concave quarter-round in the corner between the shoulder's lower face (toward the
 // sensor) and the neck. It narrows going up, from the neck's width to the arm's, with the
@@ -435,7 +394,7 @@ module hood() {
 gusset_face = arm_y0 - shoulder_d;               // the shoulder's face toward the sensor
 // as big as fits above the sensor, but no taller than the shoulder (so it meets its face)
 gusset_r = min(gusset_face - (sensor_top + gusset_clear), back_z - shoulder_gap - shoulder_chamfer - plate_t - 0.3);
-gusset_on = gusset && arm_y0 > plate_h - 1 && gusset_r > 0.5;
+gusset_on = gusset && gusset_r > 0.5;
 gusset_steps = 24;
 module gusset_slice(phi) {
     z = plate_t + gusset_r - gusset_r * cos(phi);
@@ -462,7 +421,6 @@ module holder()
             arm();
             neck();
             gusset_part();
-            if (hood) hood();
         }
         magnet_cuts();
     }
@@ -510,7 +468,7 @@ module preview_sensor()
         standing() difference() {
             union() {
                 translate([0, 0, plate_t + 0.05]) linear_extrude(sensor_t - bezel_t + eps) body_2d();
-                translate([0, 0, plate_t + 0.05 + sensor_t - bezel_t]) linear_extrude(bezel_t) bezel_2d();
+                translate([0, 0, plate_t + 0.05 + sensor_t - bezel_t]) linear_extrude(bezel_t) plate_2d();
             }
             // air vent on the top face
             translate([-vent_w / 2, sensor_top - 3, vent_z0]) cube([vent_w, 4, vent_t]);
@@ -603,6 +561,14 @@ module test_cradle()
         holder();
         translate([-big / 2, -1, -1]) cube([big, cradle_lip_top + test_cradle_extra + 1, big]);
     }
+// Every coupon on one plate: the rib test on the left, the cradle above the nut bar
+// to its right, the magnet-slot bar along the bottom
+module test_all() {
+    test_ribs();
+    translate([52, 2.7, 0]) test_cradle();
+    translate([52, -12.3, 0]) test_nuts();
+    translate([33, -44.5, 0]) test_magnet_slots();
+}
 // ---------------------------------------------------------------- output
 module half() translate([0, -big / 2, -big / 2]) cube([big, big, big]);
 if (part == "holder") holder();
@@ -628,4 +594,4 @@ else if (part == "test_ribs") test_ribs();
 else if (part == "test_nuts") test_nuts();
 else if (part == "test_magnet_slots") test_magnet_slots();
 else if (part == "test_cradle") test_cradle();
-else if (part == "test_all") test_ribs();
+else if (part == "test_all") test_all();

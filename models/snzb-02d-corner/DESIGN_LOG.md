@@ -195,6 +195,16 @@ Built:
 - **Changed:** `rib_crush` 0.2 → 0.04. `test_rib_crushes` is now `[0.04]` (the user's edit).
 - **Screw:** the user confirmed an M3 × 16 fits perfectly through the 8 mm block, so `box_wall_t` 3.6 holds.
 
+## Round 13: cleanup before merge
+
+- **Asked:** remove code left from features we dropped, and put every test coupon back in `test_all`.
+- **Removed:**
+  - The edge rim (`hood` and its five settings, the `hood()` module, its three warnings, and the `hood` branches in the shoulder). It was off since round 7.
+  - The fallback to the original arm-on-the-plate's-edge layout (`max(plate_h - 1, …)` in `arm_y0`, the checks in `neck()` and `gusset_on`, and the "hangs X mm lower" echo). The arm always sits on the neck now.
+  - `bezel_grow`: the sensor's bezel is exactly the plate's outline (round 7).
+- **Kept:** `test_nuts`, `test_magnet_slots` and `test_cradle`. `test_all` now lays out all four coupons on one plate.
+- **Checks:** the holder, block and `test_ribs` have the same volume as before, so their shapes are unchanged. Every part renders with no warnings, and the clash checks are still empty.
+
 ## Next
 
 - [x] Print `test_nuts`; set `nut_flats` (5.6)
