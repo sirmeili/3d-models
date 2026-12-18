@@ -12,4 +12,4 @@ Default five-role vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
+Multi-context, one context per model: each model keeps its own `models/<model>/GLOSSARY.md` and `models/<model>/docs/adr/`, created lazily. `GLOSSARY-MAP.md` at the root states the convention; root `docs/adr/` is for repo-wide decisions only. See `docs/agents/domain.md`.

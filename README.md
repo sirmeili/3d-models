@@ -23,7 +23,9 @@ models/
     DESIGN_LOG.md     brief → concept → iterations
     manifest.json     loads the model in the 3D mockup viewer
     images/           reference photos, renders, prints
+    GLOSSARY.md       the model's own terms (optional, only when it needs one)
 templates/model/      starting point for a new model
+GLOSSARY-MAP.md       where per-model glossaries and decisions live
 docs/workflow.md      how models are designed with an AI agent
 3d-models.json        repo settings read by the 3d-model agent skill
 ```
