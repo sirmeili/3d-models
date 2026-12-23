@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE - throwaway. Issue #12 (Dygma Defy bridge): where does the Neuron sit in the V2 Dock, and where do its
+  cables come out? Top view of PROTOTYPE-dock-v2.scad's platform. x = right, y = away from the typist, y = 0 is the
+  platform's front edge. The keyboard cables are drawn as springy rods of fixed length: the smoothest curve of that
+  length between the Half's plug and the Neuron's plug. Seen from above only; real cables also sag and drop to the desk.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · Neuron layout (#12)</title>
+<style>
+  :root { --ink:#23272b; --mute:#626a72; --line:#d5d9dd; --warn:#a8261c; --ok:#1d6b3c; --L:#7b4fc9; --R:#c2571a; --pc:#14805e; --mm:#c79200; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; color:var(--ink); background:#f3f4f5; }
+  header { padding:10px 16px; background:#23272b; color:#fff; } header span { color:#c3c8cd; margin-left:10px; }
+  main { display:grid; grid-template-columns:280px minmax(0,1fr) 310px; gap:12px; padding:12px; align-items:start; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:12px; }
+  h2 { margin:0 0 8px; font-size:14px; }
+  .ctl { margin:0 0 12px; } .ctl .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  input[type=range] { width:100%; margin:4px 0 0; } input[type=number] { width:70px; font:inherit; text-align:right; padding:2px 4px; }
+  select { width:100%; font:inherit; padding:4px; margin-top:3px; }
+  label.chk { display:flex; gap:6px; margin:0 0 12px; }
+  .hint { color:var(--mute); font-size:12px; }
+  button { font:inherit; padding:5px 10px; border:1px solid #b5bbc1; border-radius:5px; background:#fff; cursor:pointer; margin:0 4px 6px 0; }
+  button:hover { background:#eef1f3; }
+  svg { display:block; width:100%; background:#fff; border:1px solid var(--line); border-radius:6px; touch-action:none; user-select:none; }
+  .drag { cursor:grab; } .drag:active { cursor:grabbing; }
+  .c { padding:6px 0; border-bottom:1px solid #eceef0; } .c:last-child { border:0; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .warn { color:var(--warn); } .ok { color:var(--ok); } #msgs div { margin:0 0 6px; }
+  pre { margin:0 0 8px; padding:8px; background:#f3f4f5; font-size:12px; white-space:pre-wrap; }
+  @media (max-width:1050px) { main { grid-template-columns:1fr; } #mid { order:-1; } }
+</style>
+</head>
+<body>
+<header><b>PROTOTYPE · Neuron layout</b><span>Issue 12. V2 Dock from above, sizes in mm.</span></header>
+<main>
+  <div class="panel">
+    <h2>Neuron</h2>
+    <div id="controls"></div>
+    <label class="chk"><input type="checkbox" id="cross"><span>Cross the keyboard cables<br><span class="hint">Each Half plugs into the port farther from it.</span></span></label>
+    <label class="chk"><input type="checkbox" id="flip"><span>Turn the Neuron over (logo down)</span></label>
+    <div class="ctl"><label for="adapter">Computer plug</label>
+      <select id="adapter"><option value="u">180° adapter, folded back over the Neuron</option><option value="l">Right-angle adapter, turning left</option><option value="r">Right-angle adapter, turning right</option><option value="n">No adapter</option></select></div>
+    <button id="reset">Reset to the V2 model</button>
+  </div>
+  <div id="mid">
+    <svg id="plan" viewBox="-190 -235 380 300" role="img" aria-label="Top view of the Dock with the Neuron and its cables"></svg>
+    <p class="hint">Drag the Neuron to move it, or the round handle to turn it. Drag the green dot to move where the computer cable leaves. Arrow keys nudge the Neuron 1 mm, and [ and ] turn it 1°. Grid is 20 mm; you sit at the bottom.</p>
+  </div>
+  <div>
+    <div class="panel"><h2>Where the cables leave the Dock</h2><div id="exits"></div></div>
+    <div class="panel"><h2>Checks</h2><div id="msgs"></div></div>
+    <div class="panel"><h2>Settings to send back</h2><pre id="vals"></pre><button id="copy">Copy settings</button><button id="link">Copy link</button></div>
+  </div>
+</main>
+<script>
+// ---- sizes; same as PROTOTYPE-dock-v2.scad ----
+const V2 = { x:-9, y:42, turn:140, len:300, limit:30, exit:4, cross:true, flip:false, adapter:'u' };
+const N = { l:46, w:19.1, plugW:11.6, plugL:28, cable:5, adOut:7.5, adW:13 };          // plug sizes and adOut from photos, adW a guess
+const DROP = 50;                                                                        // guess: height of the Half's port above the desk
+const GAP = 169, SPLAY = 20, LEG_Y = 15, PLAT_D = 90.4;
+const PR = [[56,.1],[57.4,.9],[58.8,2.3],[60.3,4.6],[61.3,7.6],[61.5,10.7],[44.2,78.6],[41.7,83.9],[39.9,86.7],[38.2,88.5],[35.8,89.9],[34.2,90.4]];
+const PLAT = [...PR, ...PR.map(([x,y]) => [-x,y]).reverse()];
+const SOCK = [1,-1].map(s => [[62,10.5],[49.5,13],[49.5,31],[57,33]].map(([x,y]) => [s*x,y]));
+const HALF = [[-15.6,35.4],[-20,29.1],[-24.2,7.5],[-28.4,-14],[-31.5,-32.6],[-39,-48.2],[-46.2,-58.7],[-50.2,-72.2],[-44.9,-86.3],[81,-86],[100.3,-89],[109.9,-9.4],[66.9,25.2],[7.6,38.6]];
+const OUT = [[-N.w/2,N.l/2],[N.w/2,N.l/2],[N.w/2,-.5],[8,-10],[8,-N.l/2],[-N.w/2,-N.l/2]]; // logo up, computer port at +y
+const CTL = [['x','Left (-) or right (+)',-45,45,1],['y','Distance from the front edge',5,120,1],['turn','Turn (°)',0,359,1],['len','Keyboard cable length',200,600,10],['limit','Tightest bend you accept (radius)',10,60,1]];
+let S = { ...V2 };
+const $ = id => document.getElementById(id), rad = d => d*Math.PI/180, R2 = 180/Math.PI;
+const COL = { L:'#7b4fc9', R:'#c2571a', pc:'#14805e', mm:'#c79200' };
+
+// ---- geometry ----
+const place = ([x,y]) => { const a = rad(S.turn), c = Math.cos(a), s = Math.sin(a); if (S.flip) x = -x; return [S.x + x*c - y*s, S.y + x*s + y*c]; };
+const placeDir = a => (S.flip ? 180 - a : a) + S.turn;
+const step = ([x,y], a, d) => [x + d*Math.cos(rad(a)), y + d*Math.sin(rad(a))];
+const bar = (p, a, l, w) => [[0,-w/2],[l,-w/2],[l,w/2],[0,w/2]].map(([u,v]) => { const c = Math.cos(rad(a)), s = Math.sin(rad(a)); return [p[0] + u*c - v*s, p[1] + u*s + v*c]; });
+const inside = (p, g) => { let r = false; for (let i = 0, j = g.length-1; i < g.length; j = i++) if ((g[i][1] > p[1]) !== (g[j][1] > p[1]) && p[0] < (g[j][0]-g[i][0])*(p[1]-g[i][1])/(g[j][1]-g[i][1]) + g[i][0]) r = !r; return r; };
+const hits = (a, b, m = 0) => {                                                          // two convex outlines closer than m
+  for (const g of [a,b]) for (let i = 0; i < g.length; i++) { const p = g[i], q = g[(i+1)%g.length], l = Math.hypot(q[0]-p[0],q[1]-p[1]) || 1, n = [(q[1]-p[1])/l, (p[0]-q[0])/l];
+    const pr = h => h.map(v => v[0]*n[0] + v[1]*n[1]), A = pr(a), B = pr(b);
+    if (Math.max(...A) + m <= Math.min(...B) || Math.max(...B) + m <= Math.min(...A)) return false; }
+  return true; };
+const half = s => ([x,y]) => { const c = Math.cos(rad(SPLAY)), n = Math.sin(rad(SPLAY)); return [s*(GAP/2 + x*c - y*n), LEG_Y + x*n + y*c]; };
+const kb = s => { const p = half(s)([8,38]), a = s > 0 ? 90 + SPLAY : 90 - SPLAY; return { p, a, e:step(p, a, N.plugL) }; };   // the Half's own plug, read from a photo
+
+// smoothest curve of length L from p (heading a) to q (heading b). Heading along the cable is a straight blend plus sine terms;
+// the sine terms are the smallest ones that make the ends meet.
+const K = 8, M = 120;
+function rod(p, a, q, b, L, avoid) {
+  const dx = (q[0]-p[0])/L, dy = (q[1]-p[1])/L; if (Math.hypot(dx,dy) > .995) return null;
+  const base = ((b - a) % 360 + 540) % 360 - 180; let best = null;
+  for (const wind of [-360, 0, 360]) for (const st of [-2.5,-1,1,2.5]) {
+    const turn = rad(base + wind), A = new Array(K).fill(0); A[0] = st; let err = 9;
+    const run = f => { for (let i = 0; i < M; i++) { const t = (i+.5)/M; let h = rad(a) + turn*t; for (let k = 0; k < K; k++) h += A[k]*Math.sin((k+1)*Math.PI*t); f(h, t); } };
+    for (let it = 0; it < 60; it++) {
+      let cx = -dx, cy = -dy; const Jx = new Array(K).fill(0), Jy = new Array(K).fill(0);
+      run((h, t) => { const c = Math.cos(h)/M, s = Math.sin(h)/M; cx += c; cy += s; for (let k = 0; k < K; k++) { const v = Math.sin((k+1)*Math.PI*t); Jx[k] -= s*v; Jy[k] += c*v; } });
+      err = Math.hypot(cx, cy);
+      let bx = -cx, by = -cy, xx = 1e-9, xy = 0, yy = 1e-9;
+      for (let k = 0; k < K; k++) { const w = 1/((k+1)**2); bx += Jx[k]*A[k]; by += Jy[k]*A[k]; xx += w*Jx[k]**2; xy += w*Jx[k]*Jy[k]; yy += w*Jy[k]**2; }
+      const D = xx*yy - xy*xy || 1e-12, l = (bx*yy - by*xy)/D, m = (by*xx - bx*xy)/D; let mv = 0;
+      const d = A.map((v,k) => (Jx[k]*l + Jy[k]*m)/((k+1)**2) - v); mv = Math.hypot(...d); const f = Math.min(1, .8/mv)*(it < 40 ? .7 : 1);
+      for (let k = 0; k < K; k++) A[k] += f*d[k];
+      if (mv < 1e-5 && err < 1e-5) break;
+    }
+    if (err > 2e-3) continue;
+    const P = [[...p]]; let E = 0, r = Infinity, bad = 0;
+    run((h, t) => { const z = P.at(-1); P.push([z[0] + L*Math.cos(h)/M, z[1] + L*Math.sin(h)/M]);
+      let k1 = turn; for (let k = 0; k < K; k++) k1 += A[k]*(k+1)*Math.PI*Math.cos((k+1)*Math.PI*t); E += k1*k1/M; r = Math.min(r, L/Math.abs(k1)); });
+    for (const v of P) if (avoid(v)) bad++;
+    const cost = E + bad*3; if (!best || cost < best.cost) best = { cost, P, r, bad };
+  }
+  return best;
+}
+function bez(p, a, q, b, k) { const c1 = step(p, a, k), c2 = step(q, b, -k), P = []; let r = Infinity;
+  for (let i = 0; i <= 60; i++) { const t = i/60, u = 1-t; P.push([0,1].map(j => u*u*u*p[j] + 3*u*u*t*c1[j] + 3*u*t*t*c2[j] + t*t*t*q[j]));
+    const d = [0,1].map(j => 3*u*u*(c1[j]-p[j]) + 6*u*t*(c2[j]-c1[j]) + 3*t*t*(q[j]-c2[j])), e = [0,1].map(j => 6*u*(c2[j]-2*c1[j]+p[j]) + 6*t*(q[j]-2*c2[j]+c1[j]));
+    r = Math.min(r, Math.hypot(...d)**3/Math.max(1e-6, Math.abs(d[0]*e[1]-d[1]*e[0]))); } return { P, r }; }
+const smooth = (p, a, q, b) => [.25,.35,.45,.6,.8,1].map(f => bez(p, a, q, b, f*Math.hypot(q[0]-p[0], q[1]-p[1]))).reduce((m, c) => c.r > m.r ? c : m);
+
+function build() {
+  const g = { neuron:OUT.map(place), ports:{} };
+  for (const [k,p,a] of [['end',[-.7,-N.l/2],-90],['side',[8.8,-5],-15.5]]) { const o = place(p), d = placeDir(a); g.ports[k] = { o, d, plug:bar(o, d, N.plugL, N.plugW), e:step(o, d, N.plugL) }; }
+  // left cable goes to the port that points more to the left, unless crossed
+  const lead = k => step([0,0], g.ports[k].d, 1)[0], order = lead('end') < lead('side') ? ['end','side'] : ['side','end'];
+  g.use = S.cross ? { L:order[1], R:order[0] } : { L:order[0], R:order[1] };
+  // computer side
+  const o = place([0,N.l/2]), d = placeDir(90);
+  if (S.adapter === 'u') { g.ad = [bar(o, d, N.adOut, N.adW)]; g.pcPlug = bar(o, d + 180, N.plugL - 5, N.plugW); g.pcE = step(o, d + 180, N.plugL); g.pcD = d + 180; }
+  else if (S.adapter === 'n') { g.ad = []; g.pcPlug = bar(o, d, N.plugL, N.plugW); g.pcE = step(o, d, N.plugL); g.pcD = d; }
+  else { const t = d + (S.adapter === 'l' ? 90 : -90), m = step(o, d, 8); g.ad = [bar(o, d, 14, 12), bar(m, t, 16, 12)]; const q = step(m, t, 16); g.pcPlug = bar(q, t, N.plugL, N.plugW); g.pcE = step(q, t, N.plugL); g.pcD = t; }
+  // cables
+  const L = Math.max(20, S.len - 2*N.plugL), flat = Math.sqrt(Math.max(1, L*L - DROP*DROP));  // length left once it has dropped to the desk
+  const front = v => v[1] < 34 && Math.abs(v[0]) > 40 || v[1] < 0;                       // Arm joints, foot pads, the typist's side
+  g.cab = {};
+  for (const s of ['L','R']) { const h = kb(s === 'R' ? 1 : -1), q = g.ports[g.use[s]]; g.cab[s] = { half:h, port:q, c:rod(h.e, h.a, q.e, q.d + 180, flat, front) }; }
+  g.pc = smooth(g.pcE, g.pcD, [S.exit, PLAT_D], 90);
+  g.mm = smooth([0,0], 90, [S.exit + 7, PLAT_D], 90);
+  return g;
+}
+// where a cable crosses the Dock's edge, walking out from the port
+function exitOf(q, cable) { const path = [q.o]; for (let i = 1; i <= 28; i++) path.push(step(q.o, q.d, i*N.plugL/28)); if (cable) path.push(...[...cable.P].reverse());
+  if (!inside(path[0], PLAT)) return null; for (let i = 1; i < path.length; i++) if (!inside(path[i], PLAT)) return { p:path[i], plug:i <= 28 }; return null; }
+const where = p => p[1] > 88 ? `back edge, ${Math.abs(p[0]) < 1 ? 'in the middle' : Math.abs(p[0]).toFixed(0) + ' mm ' + (p[0] < 0 ? 'left' : 'right') + ' of the middle'}`
+  : p[1] < 2 ? `front edge, ${Math.abs(p[0]).toFixed(0)} mm ${p[0] < 0 ? 'left' : 'right'} of the middle` : `${p[0] < 0 ? 'left' : 'right'} side, ${p[1].toFixed(0)} mm from the front`;
+
+// ---- drawing ----
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+const pts = p => p.map(([x,y]) => x.toFixed(2) + ',' + (-y).toFixed(2)).join(' ');
+const poly = (g, p, a) => el('polygon', { points:pts(p), ...a }, g), line = (g, p, a) => el('polyline', { points:pts(p), fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round', ...a }, g);
+const text = (g, x, y, t, a = {}) => el('text', { x, y:-y, 'text-anchor':'middle', 'font-size':6, fill:'#23272b', ...a }, g, t);
+function draw() {
+  const svg = $('plan'), g = build(); svg.innerHTML = '';
+  const gr = el('g', { stroke:'#eef0f2', 'stroke-width':.4 }, svg);
+  for (let x = -180; x <= 180; x += 20) el('line', { x1:x, x2:x, y1:-235, y2:65 }, gr);
+  for (let y = -220; y <= 60; y += 20) el('line', { x1:-190, x2:190, y1:y, y2:y }, gr);
+  for (const s of [-1,1]) { poly(svg, HALF.map(half(s)), { fill:'#7b838b', 'fill-opacity':.14, stroke:'#9aa1a8', 'stroke-width':.6 });
+    const f = half(s)([0,0]); line(svg, [f, [s*59, 22]], { stroke:'#b9cfe6', 'stroke-width':18, 'stroke-linecap':'butt' }); el('circle', { cx:f[0], cy:-f[1], r:16, fill:'#b9cfe6' }, svg);
+    text(svg, s*125, 25, s < 0 ? 'Left Half' : 'Right Half', { fill:'#626a72' }); }
+  poly(svg, [[-38,-70],[38,-70],[38,4],[-38,4]], { fill:'#dbe7f3', stroke:'#8fa9c4', 'stroke-width':.5 });
+  poly(svg, PLAT, { fill:'#dbe7f3', stroke:'#587fa8', 'stroke-width':.8 });
+  for (const q of SOCK) poly(svg, q, { fill:'#8fa9c4' });
+  text(svg, 0, -30, 'MuteMe this way', { fill:'#626a72' });
+  // cables under the plugs
+  const w = { 'stroke-width':N.cable, 'stroke-opacity':.85 };
+  line(svg, [[0,-70],...g.mm.P,[S.exit+7,235]], { stroke:COL.mm, 'stroke-width':4, 'stroke-opacity':.85 });
+  for (const s of ['L','R']) { const c = g.cab[s]; if (c.c) line(svg, c.c.P, { stroke:COL[s], ...w }); poly(svg, bar(c.half.p, c.half.a, N.plugL, N.plugW), { fill:COL[s] }); }
+  const n = el('g', { class:'drag', 'data-drag':'neuron' }, svg);
+  for (const s of ['L','R']) poly(n, g.cab[s].port.plug, { fill:COL[s] });
+  poly(n, g.neuron, { fill:'#2b2f33', stroke:'#000', 'stroke-width':.5 });
+  for (const a of g.ad) poly(n, a, { fill:'#0e5a43' });
+  poly(n, g.pcPlug, { fill:COL.pc, 'fill-opacity':S.adapter === 'u' ? .75 : 1 });
+  line(svg, [...g.pc.P,[S.exit,235]], { stroke:COL.pc, ...w, 'pointer-events':'none' });
+  const H = step([S.x,S.y], S.turn + 90, 52); line(svg, [step([S.x,S.y], S.turn + 90, 34), H], { stroke:'#23272b', 'stroke-width':.8, 'stroke-dasharray':'2 2' });
+  el('circle', { cx:H[0], cy:-H[1], r:5, fill:'#fff', stroke:'#23272b', 'stroke-width':1.4, class:'drag', 'data-drag':'turn' }, svg);
+  el('circle', { cx:S.exit, cy:-PLAT_D, r:5, fill:'#fff', stroke:COL.pc, 'stroke-width':1.8, class:'drag', 'data-drag':'exit' }, svg);
+  report(g, svg);
+}
+function report(g, svg) {
+  const row = (c, t, b, x) => `<div class="c"><span class="sw" style="background:${c}"></span><b>${t}</b><br>${b}<br><span class="hint">${x}</span></div>`;
+  const m = [], bend = r => `tightest bend about ${r > 200 ? 'none' : r.toFixed(0) + ' mm radius'}`; let h = '';
+  const names = { end:'end port', side:'angled side port' };
+  for (const s of ['L','R']) { const c = g.cab[s], who = s === 'L' ? 'Left' : 'Right', x = exitOf(c.port, c.c);
+    if (x) el('circle', { cx:x.p[0], cy:-x.p[1], r:3.2, fill:'#fff', stroke:COL[s], 'stroke-width':1.6, 'pointer-events':'none' }, svg);
+    h += row(COL[s], `${who} Half's cable`, x ? where(x.p) : 'does not leave the Dock cleanly', `${names[g.use[s]]}; ` + (c.c ? bend(c.c.r) : 'too short to reach'));
+    if (!c.c) m.push(['warn', `The ${who.toLowerCase()} Half's cable can't reach that port at this length.`]);
+    else { if (c.c.r < S.limit) m.push(['warn', `The ${who.toLowerCase()} Half's cable bends to about ${c.c.r.toFixed(0)} mm radius, tighter than your ${S.limit} mm limit.`]);
+      if (c.c.bad > 1) m.push(['warn', `The ${who.toLowerCase()} Half's cable runs through an Arm or the front of the Dock.`]); }
+    if (x && x.plug) m.push(['', `The ${who.toLowerCase()} Half's plug sticks out of the Dock.`]);
+    if (c.port.plug.some(p => !inside(p, PLAT)) && !(x && x.plug)) m.push(['', `A corner of the ${who.toLowerCase()} Half's plug sticks out of the Dock.`]); }
+  h += row(COL.pc, 'Computer cable', where([S.exit, PLAT_D]), bend(g.pc.r)) + row(COL.mm, 'MuteMe cable', where([S.exit + 7, PLAT_D]), 'beside the computer cable');
+  $('exits').innerHTML = h;
+  if (g.pc.r < S.limit) m.push(['warn', `The computer cable bends to about ${g.pc.r.toFixed(0)} mm radius, tighter than your ${S.limit} mm limit.`]);
+  const body = [g.neuron, ...g.ad]; if (body.flat().some(p => !inside(p, PLAT))) m.push(['warn', 'The Neuron or its adapter sticks out of the Dock.']);
+  const all = [...body, g.pcPlug, g.ports.end.plug, g.ports.side.plug];
+  if (all.some(a => SOCK.some(q => hits(a, q, 1.5)))) m.push(['warn', 'Something runs into an Arm joint (gray blocks).']);
+  const pl = S.adapter === 'u' ? g.ad : [...g.ad, g.pcPlug];
+  if (hits(g.ports.end.plug, g.ports.side.plug) || pl.some(a => hits(a, g.ports.end.plug) || hits(a, g.ports.side.plug))) m.push(['warn', 'Two plugs run into each other.']);
+  $('msgs').innerHTML = (m.length ? m : [['ok','No problems found.']]).map(([c,t]) => `<div class="${c}">${t}</div>`).join('');
+  $('vals').textContent = `neuron_x = ${S.x};\nneuron_y = ${S.y};\nneuron_turn = ${S.turn};\n// computer cable leaves at x = ${S.exit}\n// ${$('adapter').selectedOptions[0].text}\n// logo ${S.flip ? 'down' : 'up'}\n// left Half: ${names[g.use.L]}, right Half: ${names[g.use.R]}\n// keyboard cable ${S.len} mm`;
+  clearTimeout(timer); timer = setTimeout(save, 400);
+}
+let timer; const KEYS = ['x','y','turn','len','limit','exit'];
+function save() { clearTimeout(timer); try { history.replaceState(null, '', '#' + KEYS.map(k => k + '=' + S[k]).join('&') + `&cross=${+S.cross}&flip=${+S.flip}&adapter=${S.adapter}`); } catch (e) { /* sandboxed preview */ } }
+
+// ---- controls ----
+$('controls').innerHTML = CTL.map(([k,l,a,b,s]) => `<div class="ctl"><div class="top"><label for="n_${k}">${l}</label><input type="number" id="n_${k}" min="${a}" max="${b}" step="${s}"></div><input type="range" id="r_${k}" min="${a}" max="${b}" step="${s}" aria-label="${l}"></div>`).join('');
+function sync() { for (const [k] of CTL) { $('r_'+k).value = S[k]; if (document.activeElement !== $('n_'+k)) $('n_'+k).value = S[k]; } $('cross').checked = S.cross; $('flip').checked = S.flip; $('adapter').value = S.adapter; draw(); }
+function set(k, v) { if (!Number.isFinite(v)) return; const c = CTL.find(c => c[0] === k); v = Math.round(v); if (k === 'turn') v = (v % 360 + 360) % 360; else if (k === 'exit') v = Math.min(34, Math.max(-41, v)); else v = Math.min(c[3], Math.max(c[2], v)); S[k] = v; }
+for (const [k] of CTL) { $('r_'+k).oninput = e => { set(k, +e.target.value); sync(); }; $('n_'+k).onchange = e => { set(k, e.target.value === '' ? NaN : +e.target.value); e.target.value = S[k]; sync(); }; }
+for (const k of ['cross','flip']) $(k).onchange = e => { S[k] = e.target.checked; sync(); };
+$('adapter').onchange = e => { S.adapter = e.target.value; sync(); };
+$('reset').onclick = () => { S = { ...V2, cross:S.cross }; sync(); };
+const copy = (b, t) => navigator.clipboard.writeText(t).then(() => 'Copied', () => 'Copy failed').then(m => { const o = b.dataset.t ??= b.textContent; b.textContent = m; setTimeout(() => b.textContent = o, 1200); });
+$('copy').onclick = e => copy(e.target, $('vals').textContent); $('link').onclick = e => { save(); copy(e.target, location.href); };
+let drag = null; const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('plan').getScreenCTM().inverse()); return [p.x, -p.y]; };
+$('plan').addEventListener('pointerdown', e => { const t = e.target.closest('[data-drag]'); if (!t) return; document.activeElement?.blur(); drag = { k:t.dataset.drag, p:at(e), s:{ ...S } }; $('plan').setPointerCapture(e.pointerId); e.preventDefault(); });
+$('plan').addEventListener('pointermove', e => { if (!drag) return; const p = at(e);
+  if (drag.k === 'neuron') { set('x', drag.s.x + p[0] - drag.p[0]); set('y', drag.s.y + p[1] - drag.p[1]); } else if (drag.k === 'exit') set('exit', p[0]); else set('turn', Math.atan2(p[1]-S.y, p[0]-S.x)*R2 - 90); sync(); });
+for (const t of ['pointerup','pointercancel']) $('plan').addEventListener(t, () => drag = null);
+addEventListener('keydown', e => { if (e.target.closest('input,select,button')) return; const k = { ArrowLeft:['x',-1], ArrowRight:['x',1], ArrowUp:['y',1], ArrowDown:['y',-1], '[':['turn',1], ']':['turn',-1] }[e.key]; if (k) { set(k[0], S[k[0]] + k[1]); sync(); e.preventDefault(); } });
+function fromHash() { const q = new URLSearchParams(location.hash.slice(1)); S = { ...V2 }; for (const k of KEYS) if (q.get(k)) set(k, +q.get(k)); for (const k of ['cross','flip']) if (q.has(k)) S[k] = q.get(k) === '1'; if (/^[ulrn]$/.test(q.get('adapter'))) S.adapter = q.get('adapter'); }
+addEventListener('hashchange', () => { fromHash(); sync(); });
+fromHash(); sync();
+</script>
+</body>
+</html>
