@@ -1,7 +1,8 @@
 // PROTOTYPE - throwaway. Issue #12: V2 of the Dock, next to PROTOTYPE-dock-v1.scad (the printed set).
 // Question: is it better with the Stream Deck 60 mm farther back, and with every Arm joint hidden under the Dock?
 // Changes from V1: Stream Deck 60 mm back with the MuteMe where it was, Gap 169, all four sockets open only
-// at the bottom and the sides (no joint blocks), Arms joined straight across from each foot.
+// at the bottom and the sides (no joint blocks), Arms joined straight across from each foot, and the MuteMe's
+// cable in a groove under the Dock instead of a tunnel through it.
 // Without the Arms the Dock is a plain stand for the Stream Deck and MuteMe. V1's Arms do not fit this Dock.
 // Axes: x = right, y = away from the typist, z = up. Platform front face is y = 0.
 
@@ -14,22 +15,24 @@ mute_plug_z = 5.75; // measured: underside of the plug above the MuteMe's bottom
 
 /* [Platform] */
 platform_h = 17;   // height the Stream Deck stand sits at
-tunnel_w = 14;     // one cable tunnel, sized to thread the MuteMe plug (11.5 x 6.1) through from the back
-tunnel_h = 12;
 lip = 4;           // [1:0.25:4] depth of the stand recess; its walls flare with the stand
 margin = 4;        // rim width around the stand
 cable_gap = 24;    // [0:40] opening in the rim behind the stand, where its cable comes out
-arch_flat = 6;     // [2:14] flat top of the tunnel; the sides slope up to it at 45 deg, so no supports
 
 /* [MuteMe seat] */
-floor_t = 2;       // floor under the tunnel and the channel
 slab_h = 10;
 seat_depth = 5;    // [2:6] how far the MuteMe sits into the slab
 seat_wall = 8;     // beside the MuteMe
 front_wall = 5;    // in front of the MuteMe; thinner, to keep the Dock well inside a 256 mm bed
 seat_gap = 90;     // [40:100] space between the MuteMe and the Stream Deck platform
-channel_w = 8;
-plug_l = 40;       // length of wide channel in front of the platform, so the plug can come up out of the tunnel
+
+/* [MuteMe cable, under the Dock] */
+groove_w = 7;      // [5:10] groove in the underside, from behind the MuteMe out through the back
+groove_h = 6;      // [4:7]
+clip_gap = 3.6;    // [2:0.2:7] opening between the nubs that keep the cable up in the groove; a little less than the cable (its thickness is a GUESS, 4 to 4.5)
+slot_w = 14;       // opening behind the MuteMe; the 11.5 x 6.1 plug goes up through it from below
+slot_l = 22;
+plug_out = 20;     // measured: how far the plug sticks out of the MuteMe
 
 /* [Keyboard feet] */
 gap = 169;         // between the two Top Leg tips; changes the Arms only
@@ -98,7 +101,7 @@ if (lip > 4) echo("WARNING: the stand is only traced up to 4 mm");
 plat_w = stand_w + 2*(margin + clear);
 plat_d = stand_d + 2*(margin + clear);
 deck_z = platform_h;
-if (platform_h < floor_t + tunnel_h + 2) echo("WARNING: less than 2 mm of roof over the cable tunnel");
+if (min(platform_h, slab_h) - groove_h < 2.5) echo("WARNING: less than 2.5 mm of roof over the cable groove");
 // Platform outline: follows the stand's taper, just outside the rim. Its straight sides run along side_a to side_b.
 plat_grow = rim_t + clear + 0.6;
 stand_y0 = margin + clear + stand_shift;
@@ -114,7 +117,7 @@ seat_r = mute_d/2 + clear;
 seat_y = -(seat_gap + seat_r);
 
 echo(str("Dock ", plat_w, " x ", plat_d - seat_y + seat_r + front_wall, " mm; stand sits ", deck_z,
-         " mm up; MuteMe top ", slab_h - seat_depth + mute_h, " mm; tunnel ", tunnel_w, " x ", tunnel_h, " mm"));
+         " mm up; MuteMe top ", slab_h - seat_depth + mute_h, " mm; cable groove ", groove_w, " x ", groove_h, " mm"));
 
 module rounded(w, d, h, r = 5) linear_extrude(h) offset(r) square([w - 2*r, d - 2*r], center = true);
 
@@ -221,10 +224,20 @@ module stand_rim() {
     translate([-cable_gap/2, stand_d - 8, -1]) cube([cable_gap, 25, lip + 2]);
   }
 }
-// tunnel cross-section: x across, y up from its floor
-module tunnel_shape() {
-  rise = min((tunnel_w - arch_flat)/2, tunnel_h - 1);
-  offset(1) offset(delta = -1) polygon([[-tunnel_w/2, 0], [tunnel_w/2, 0], [tunnel_w/2, tunnel_h - rise], [tunnel_w/2 - rise, tunnel_h], [rise - tunnel_w/2, tunnel_h], [-tunnel_w/2, tunnel_h - rise]]);
+// Cable groove, open to the desk: lay the cable in from below, nothing to thread.
+slot_y = seat_y + mute_d/2 + plug_out - 2;       // the opening starts just under the end of the plug
+module cable_groove() {
+  difference() {
+    translate([-groove_w/2, slot_y + 1, -1]) cube([groove_w, plat_d - slot_y + 2, groove_h + 1]);
+    // pairs of nubs at the desk side
+    for (y = [slot_y + slot_l + 12, 12, plat_d - 12], m = [0, 1]) mirror([m, 0, 0]) hull() {
+      translate([clip_gap/2, y - 3, -2]) cube([groove_w, 6, 3]);
+      translate([groove_w/2, y - 4.5, -2]) cube([groove_w, 9, 3]);
+    }
+  }
+  translate([-slot_w/2, slot_y, -1]) cube([slot_w, slot_l, slab_h + 2]);
+  // 45 deg bevel where the cable dives into the groove
+  translate([0, slot_y + slot_l, 0]) rotate([90, 0, 90]) translate([0, 0, -groove_w/2]) linear_extrude(groove_w) polygon([[-1, groove_h - 1], [3, groove_h - 1], [3, groove_h], [0, groove_h + 3], [-1, groove_h + 3]]);
 }
 module dock_body() difference() {
   union() {
@@ -236,18 +249,9 @@ module dock_body() difference() {
       translate([-(seat_r + seat_wall), 0, 0]) cube([2*(seat_r + seat_wall), 8, slab_h]);
     }
   }
-  // cable tunnel, open front and back
-  translate([0, plat_d + 1, floor_t]) rotate([90, 0, 0]) linear_extrude(plat_d + 2) tunnel_shape();
+  cable_groove();
   // MuteMe seat
   translate([0, seat_y, slab_h - seat_depth]) cylinder(r = seat_r, h = seat_depth + 1);
-  // the channel starts as wide as the tunnel, so the plug can come up through it, then narrows to the cable
-  hull() {
-    translate([-tunnel_w/2, -plug_l, floor_t]) cube([tunnel_w, plug_l + 0.01, slab_h]);
-    translate([-channel_w/2, -plug_l - 6, floor_t]) cube([channel_w, 1, slab_h]);
-  }
-  // cable channel: starts under the MuteMe's centre, so a side OR bottom cable exit works
-  translate([0, seat_y, floor_t]) cylinder(d = channel_w, h = slab_h);
-  translate([-channel_w/2, seat_y, floor_t]) cube([channel_w, -seat_y + 1, slab_h]);
 }
 
 // Stream Deck MK.2 on its stand: key positions and angle from Elgato's file, shapes simplified
@@ -274,8 +278,8 @@ module cable() color("#ff7f00") {
   base = slab_h - seat_depth + mute_plug_z;
   back = seat_y + mute_d/2;
   translate([-6, back, base]) cube([12, 22, 7]);
-  pts = [[back + 21, base + 3.5], [back + 45, floor_t + 2.5], [20, floor_t + 2.5], [plat_d + 30, floor_t + 2.5]];
-  for (i = [0:2]) hull() for (p = [pts[i], pts[i+1]]) translate([0, p[0], p[1]]) sphere(d = 4, $fn = 24);
+  pts = [[back + 21, base + 3.5], [slot_y + 12, 8.5], [slot_y + slot_l + 2, 3.7], [plat_d + 5, 3.7], [plat_d + 30, 2.5]];
+  for (i = [0:3]) hull() for (p = [pts[i], pts[i+1]]) translate([0, p[0], p[1]]) sphere(d = 4, $fn = 24);
 }
 
 if (part == "dock") dock();
