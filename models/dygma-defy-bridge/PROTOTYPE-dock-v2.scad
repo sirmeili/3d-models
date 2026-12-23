@@ -5,10 +5,12 @@
 // cable in a groove under the Dock instead of a tunnel through it. The Neuron sits under the Stream Deck, loaded
 // from below: keyboard cables enter at the back, and a 180 deg adapter folds the computer cable back over the
 // Neuron so it leaves beside the MuteMe's. A small strap holds the Neuron in while the Dock is turned over.
+// Between the MuteMe and the Stream Deck the Dock is a narrow neck at full height: it hides the MuteMe's plug, and
+// the cable runs level inside it and on over the Neuron. Plug the MuteMe in from below, with the Dock upside down.
 // Without the Arms the Dock is a plain stand for the Stream Deck and MuteMe. V1's Arms do not fit this Dock.
 // Axes: x = right, y = away from the typist, z = up. Platform front face is y = 0.
 
-part = "preview"; // [preview, section, dock, arms, print_arms, strap, test_joint, test_neuron, stand, deck, mute, cable, neuron, legs, halves]
+part = "preview"; // [preview, section, dock, arms, print_arms, strap, test_joint, test_neuron, test_plug, stand, deck, mute, cable, neuron, legs, halves]
 
 /* [Devices] */
 mute_d = 59.5;     // measured
@@ -28,13 +30,16 @@ seat_wall = 8;     // beside the MuteMe
 front_wall = 5;    // in front of the MuteMe; thinner, to keep the Dock well inside a 256 mm bed
 seat_gap = 90;     // [40:100] space between the MuteMe and the Stream Deck platform
 
-/* [MuteMe cable, under the Dock] */
-groove_w = 7;      // [5:10] groove in the underside, from behind the MuteMe out through the back
-groove_h = 6;      // [4:7]
-clip_gap = 3.6;    // [2:0.2:7] opening between the nubs that keep the cable up in the groove; a little less than the cable (measured: about 4)
-slot_w = 14;       // opening behind the MuteMe; the 11.5 x 6.1 plug goes up through it from below
-slot_l = 22;
+/* [MuteMe cable, in the neck] */
+groove_w = 7;      // [5:10] channel, open to the desk
+clip_gap = 3.6;    // [2:0.2:7] opening between the nubs that hold the cable up; a little less than the cable (measured: about 4)
 plug_out = 20;     // measured: how far the plug sticks out of the MuteMe
+plug_room_w = 20;  // [14:24] opening under the plug, wide enough for fingers
+plug_room_l = 34;  // [30:45] the plug sticks out 20 mm and needs about 9 mm more to slide in
+plug_h = 7;        // GUESS: height of the plug body (the metal and collar measured 6.1)
+neck_w = 22;       // [16:50] narrowest part of the neck
+neck_from = 43;    // [30:60] length of the curve behind the MuteMe
+neck_to = 28;      // [10:40] length of the curve into the Stream Deck block
 
 /* [Neuron, under the Stream Deck] */
 neuron_l = 46;     // measured
@@ -47,8 +52,8 @@ adapter_w = 13;    // GUESS
 kb_plug_w = 11.6;  // from a photo
 kb_plug_t = 7;     // GUESS
 kb_plug_l = 28;    // from a photo, with strain relief
-neuron_x = -9;     // middle of the Neuron
-neuron_y = 42;     // far enough forward that every plug ends under the platform
+neuron_x = -20;    // middle of the Neuron
+neuron_y = 43;     // far enough forward that every plug ends under the platform
 neuron_turn = 140; // [125:160] 180 = the computer port faces the typist
 bay_clear = 0.6;   // [0.3:0.1:1.5]
 strap_t = 1.6;
@@ -122,7 +127,9 @@ if (lip > 4) echo("WARNING: the stand is only traced up to 4 mm");
 plat_w = stand_w + 2*(margin + clear);
 plat_d = stand_d + 2*(margin + clear);
 deck_z = platform_h;
-if (min(platform_h, slab_h) - groove_h < 2.5) echo("WARNING: less than 2.5 mm of roof over the cable groove");
+chan_top = slab_h - seat_depth + mute_plug_z + plug_h + 0.5;   // roof of the cable channel and of the space around the plug
+cable_z = chan_top - 0.5 - plug_h/2;                          // the cable leaves the plug at this height and stays there
+if (platform_h - chan_top < 2.5) echo("WARNING: less than 2.5 mm of roof over the MuteMe's cable");
 // Platform outline: follows the stand's taper, just outside the rim. Its straight sides run along side_a to side_b.
 plat_grow = rim_t + clear + 0.6;
 stand_y0 = margin + clear + stand_shift;
@@ -138,7 +145,7 @@ seat_r = mute_d/2 + clear;
 seat_y = -(seat_gap + seat_r);
 
 echo(str("Dock ", plat_w, " x ", plat_d - seat_y + seat_r + front_wall, " mm; stand sits ", deck_z,
-         " mm up; MuteMe top ", slab_h - seat_depth + mute_h, " mm; cable groove ", groove_w, " x ", groove_h, " mm"));
+         " mm up; MuteMe top ", slab_h - seat_depth + mute_h, " mm; cable runs ", cable_z, " mm up"));
 
 module rounded(w, d, h, r = 5) linear_extrude(h) offset(r) square([w - 2*r, d - 2*r], center = true);
 
@@ -228,7 +235,7 @@ module neuron() {
     color("#7f77dd") { end_port() translate([0, -kb_plug_w/2, zm - kb_plug_t/2]) cube([kb_plug_l, kb_plug_w, kb_plug_t]);
       side_port() translate([0, -kb_plug_w/2, zm - kb_plug_t/2]) cube([kb_plug_l, kb_plug_w, kb_plug_t]); }
   }
-  color("#1d9e75") { z = [14.7, 14.7, 9, 6.5, 2.6]; q = concat(pc_path, [[4, plat_d + 30]]);
+  color("#1d9e75") { z = [14.7, 14.7, 9, 6.5, 2.6]; q = concat(pc_path, [[-3.5, plat_d + 30]]);
     for (i = [0:3]) hull() for (k = [i, i + 1]) translate([q[k][0], q[k][1], z[k]]) sphere(d = 5, $fn = 24); }
 }
 // the real bay with thin walls and a thin roof: do the Neuron, adapter, plugs, cables and strap fit?
@@ -239,6 +246,9 @@ module test_neuron() intersection() {
     translate([-60, 4, 0]) square([120, 100]);
   }
 }
+
+// the plug cover behind the MuteMe: can the plug be slid in from below?
+module test_plug() intersection() { dock(); translate([-19, seat_back - 8, 0]) cube([38, plug_room_l + 26, 40]); }
 
 // one front joint cut from the real Dock and Arm
 module test_joint() {
@@ -268,20 +278,34 @@ module stand_rim() {
     translate([-cable_gap/2, stand_d - 8, -1]) cube([cable_gap, 25, lip + 2]);
   }
 }
-// Cable groove, open to the desk: lay the cable in from below, nothing to thread.
-slot_y = seat_y + mute_d/2 + plug_out - 2;       // the opening starts just under the end of the plug
+// ---- neck ----
+seat_back = seat_y + seat_r;
+neck_y0 = seat_back + 2;       // the shoulders end here, clear of the front Arm joints
+wide = seat_r + seat_wall;
+function neck_half(y) = y <= neck_y0 ? wide
+  : y < neck_y0 + neck_from ? neck_w/2 + (wide - neck_w/2)*(1 + cos(180*(y - neck_y0)/neck_from))/2
+  : y < -neck_to ? neck_w/2
+  : neck_w/2 + 30*(1 - sqrt(max(0, 1 - pow((y + neck_to)/neck_to, 2))));
+module front_plan() {
+  translate([0, seat_y]) scale([1, (seat_r + front_wall)/wide]) circle(r = wide);
+  ys = concat([seat_y], [for (y = [neck_y0:1:-0.5]) y], [0, 4]);
+  polygon(concat([for (y = ys) [neck_half(min(y, 0)), y]], [for (i = [len(ys) - 1:-1:0]) [-neck_half(min(ys[i], 0)), ys[i]]]));
+}
+// low in front of the MuteMe, sweeping up beside it to the platform's height
+function neck_top(y) = let (a = seat_y, b = neck_y0 + 2, t = min(1, max(0, (y - a)/(b - a)))) slab_h + (platform_h - slab_h)*(1 - cos(180*t))/2;
+module front_body() intersection() {
+  linear_extrude(platform_h) front_plan();
+  rotate([90, 0, 90]) translate([0, 0, -100]) linear_extrude(200)
+    polygon(concat([[seat_y - 60, 0], [seat_y - 60, slab_h]], [for (y = [seat_y:1:neck_y0 + 2]) [y, neck_top(y)]], [[10, platform_h], [10, 0]]));
+}
+// open to the desk: slide the plug in from below, then press the cable up past the nubs
 module cable_groove() {
   difference() {
-    translate([-groove_w/2, slot_y + 1, -1]) cube([groove_w, 1 - slot_y, groove_h + 1]);
-    // pairs of nubs at the desk side
-    for (y = [slot_y + slot_l + 12, -10], m = [0, 1]) mirror([m, 0, 0]) hull() {
-      translate([clip_gap/2, y - 3, -2]) cube([groove_w, 6, 3]);
-      translate([groove_w/2, y - 4.5, -2]) cube([groove_w, 9, 3]);
-    }
+    translate([-groove_w/2, seat_back, -1]) cube([groove_w, 30 - seat_back, chan_top + 1]);
+    for (y = [-46, -14, 14], m = [0, 1]) mirror([m, 0, 0]) translate([0, y + 3, 0]) rotate([90, 0, 0]) linear_extrude(6)
+      polygon([[groove_w/2 + 1, cable_z - 8], [groove_w/2, cable_z - 7], [clip_gap/2, cable_z - 4.8], [clip_gap/2, cable_z - 3.6], [groove_w/2, cable_z - 2.4], [groove_w/2 + 1, cable_z - 2.4]]);
   }
-  translate([-slot_w/2, slot_y, -1]) cube([slot_w, slot_l, slab_h + 2]);
-  // 45 deg bevel where the cable dives into the groove
-  translate([0, slot_y + slot_l, 0]) rotate([90, 0, 90]) translate([0, 0, -groove_w/2]) linear_extrude(groove_w) polygon([[-1, groove_h - 1], [3, groove_h - 1], [3, groove_h], [0, groove_h + 3], [-1, groove_h + 3]]);
+  translate([-plug_room_w/2, seat_back - 4, -1]) cube([plug_room_w, plug_room_l + 4, chan_top + 1]);
 }
 // ---- Neuron bay ----
 // Neuron frame: origin at its middle, computer port at +y, angled side port on +x (logo up).
@@ -293,8 +317,8 @@ module end_port() translate([-0.7, -neuron_l/2, 0]) rotate(-90) children();   //
 module side_port() translate([8.8, -5, 0]) rotate(-15.5) children();
 function to_dock(p) = [neuron_x + p[0]*cos(neuron_turn) - p[1]*sin(neuron_turn), neuron_y + p[0]*sin(neuron_turn) + p[1]*cos(neuron_turn)];
 // computer cable: from the folded plug to the middle of the back edge; the MuteMe's cable runs beside it
-pc_path = [to_dock([0, -4]), to_dock([0, -12]) + [0, 2], [4, 70], [4, plat_d + 3]];
-mute_path = [[0, 1, groove_h], [6, 13, 10], [12, 27, 14.5], [15, 46, 14.5], [13, 66, 14.5], [11, plat_d + 3, 14.5]]; // x, y, roof: climbs over the right keyboard plug
+pc_path = [to_dock([0, -4]), to_dock([0, -12]) + [0, 2], [-4.5, 70], [-3.5, plat_d + 3]];
+mute_path = [[0, 28, chan_top], [0, 50, chan_top], [3, 72, chan_top], [3.5, plat_d + 3, 14.5]]; // x, y, roof: level over the end of the Neuron and the plug
 module post(x, y, d, h) translate([x, y, -1]) cylinder(d = d, h = h + 1, $fn = 32);
 module neuron_bay() {
   nf() {
@@ -306,9 +330,9 @@ module neuron_bay() {
   // the computer cable starts high and drops to the desk at the back
   pc_roof = [bay_top, bay_top, 16, 12];
   for (i = [0:2]) hull() for (k = [i, i + 1]) post(pc_path[k][0], pc_path[k][1], k == 0 ? 9 : 7, pc_roof[k]);
-  for (i = [0:len(mute_path) - 2]) hull() for (p = [mute_path[i], mute_path[i + 1]]) post(p[0], p[1], groove_w - 1, p[2]);
+  for (i = [0:len(mute_path) - 2]) hull() for (p = [mute_path[i], mute_path[i + 1]]) post(p[0], p[1], groove_w, p[2]);
   // both cables share one slot out of the back
-  hull() { post(3.5, 58, 6, 14.5); post(13.5, 66, 6, 14.5); post(4, 70, 7, 14.5); post(4, plat_d + 3, 7, 12); post(11, plat_d + 3, 6, 12); }
+  hull() { post(-5, 65, 7, chan_top); post(2, 65, 7, chan_top); post(-3.5, plat_d + 3, 7, 14.5); post(3.5, plat_d + 3, 7, 14.5); }
   nf() strap_shape(0.3, peg_clear, 0.2);
 }
 // strap: lies flush in the underside, across the Neuron; two pegs press into the Dock
@@ -325,16 +349,12 @@ module dock_body() difference() {
   union() {
     linear_extrude(deck_z) plat_outline();
     translate([0, 0, deck_z]) stand_rim();
-    // MuteMe slab, flowing into the platform
-    hull() {
-      translate([0, seat_y, 0]) scale([1, (seat_r + front_wall)/(seat_r + seat_wall), 1]) cylinder(r = seat_r + seat_wall, h = slab_h);
-      translate([-(seat_r + seat_wall), 0, 0]) cube([2*(seat_r + seat_wall), 8, slab_h]);
-    }
+    front_body();
   }
   cable_groove();
   neuron_bay();
   // MuteMe seat
-  translate([0, seat_y, slab_h - seat_depth]) cylinder(r = seat_r, h = seat_depth + 1);
+  translate([0, seat_y, slab_h - seat_depth]) cylinder(r = seat_r, h = 40);
 }
 
 // Stream Deck MK.2 on its stand: key positions and angle from Elgato's file, shapes simplified
@@ -358,11 +378,9 @@ module mute() translate([0, seat_y, slab_h - seat_depth]) {
 }
 // Plug body size (12 x 22 x 7) is a guess; only its underside height is measured.
 module cable() color("#ff7f00") {
-  base = slab_h - seat_depth + mute_plug_z;
   back = seat_y + mute_d/2;
-  translate([-6, back, base]) cube([12, 22, 7]);
-  pts = concat([[0, back + 21, base + 3.5], [0, slot_y + 12, 8.5], [0, slot_y + slot_l + 2, 3.7], [0, 1, 3.7]],
-    [for (k = [1:len(mute_path) - 1]) [mute_path[k][0], mute_path[k][1], mute_path[k][2] - 2.4]], [[11, plat_d + 30, 2.5]]);
+  translate([-6, back, cable_z - plug_h/2]) cube([12, plug_out, plug_h]);
+  pts = [[0, back + plug_out, cable_z], [0, 50, cable_z], [3, 72, cable_z], [3.5, plat_d + 3, 9], [3.5, plat_d + 30, 2.5]];
   for (i = [0:len(pts) - 2]) hull() for (p = [pts[i], pts[i + 1]]) translate(p) sphere(d = 4, $fn = 24);
 }
 
@@ -371,6 +389,7 @@ else if (part == "arms") arms();
 else if (part == "print_arms") print_arms();
 else if (part == "test_joint") test_joint();
 else if (part == "test_neuron") test_neuron();
+else if (part == "test_plug") test_plug();
 else if (part == "strap") strap_shape();
 else if (part == "neuron") { neuron(); strap(); }
 else if (part == "legs") legs();
