@@ -67,7 +67,8 @@ neuron_x = -8;     // middle of the Neuron
 neuron_y = 36;     // far enough forward that every plug ends under the platform
 neuron_turn = 139; // [125:160] 180 = the computer port faces the typist
 kb_exit = [40.4, 88.4]; // where the keyboard cables leave, mirrored left and right
-mouth_flare = 4;         // [0:6] how far the three cable openings widen at the back
+exit_d = 5.5;           // [4:0.25:8] cable openings: room for one cable, clearance included; the middle one takes two side by side
+mouth_flare = 1.5;      // [0:0.5:4] how far the openings widen at the back
 
 /* [Keyboard feet] */
 gap = 169;         // between the two Top Leg tips; changes the Arms only
@@ -236,7 +237,7 @@ module print_arms() {
 // Neuron, adapter, plugs and the start of each cable
 module neuron() {
   translate([0, 0, bottom_t]) neuron_parts();
-  color("#1d9e75") { z = concat(pc_z, [2.6]); q = concat(pc_path, [[3.5, plat_d + 30]]);
+  color("#1d9e75") { z = concat(pc_z, [2.6]); q = concat(pc_path, [[2.75, plat_d + 30]]);
     for (i = [0:len(q) - 2]) hull() for (k = [i, i + 1]) translate([q[k][0], q[k][1], z[k]]) sphere(d = 5, $fn = 24); }
 }
 module neuron_parts() {
@@ -325,20 +326,24 @@ module end_port() translate([-0.7, -neuron_l/2, 0]) rotate(-90) children();   //
 module side_port() translate([8.8, -5, 0]) rotate(-15.5) children();
 function to_dock(p) = [neuron_x + p[0]*cos(neuron_turn) - p[1]*sin(neuron_turn), neuron_y + p[0]*sin(neuron_turn) + p[1]*cos(neuron_turn)];
 // computer cable: from the folded plug to the middle of the back edge; the MuteMe's cable runs beside it
-pc_path = [to_dock([0, -4]), [0.5, 48], [3.8, 61], [4.2, 75], [3.5, plat_d + 3]];
-pc_z = [17.1, 18, 14.5, 9, 6];
+pc_path = [to_dock([0, -4]), [0.5, 48], [3.8, 61], [3.8, 72], [2.75, 82], [2.75, plat_d + 3]];
+pc_z = [17.1, 18, 14.5, 9, 5.3, 5.3];
 // x, y, height of the MuteMe's cable: level in the neck, then loose in the hollow
-mute_path = [[0, 1, cable_z], [0, 20, 14], [0, 34, 12.6], [0, 46, 12.6], [-2.5, 58, 11.5], [-3.5, 75, 8], [-3.5, plat_d + 3, 6]];
-kb_d = 15; kb_top = 12; kb_turn = 46;   // keyboard cable openings: width, height, heading
-mid_d = 16; mid_top = 14.5;             // middle opening
+mute_path = [[0, 1, cable_z], [0, 20, 14], [0, 34, 12.6], [0, 46, 12.6], [-2.5, 58, 11.5], [-3.2, 72, 8], [-2.75, 82, 5.2], [-2.75, plat_d + 3, 5.2]];
+kb_turn = 50;           // heading of the keyboard cable openings
+exit_top = bottom_t + exit_d + 0.1;   // the cables pass over the bottom panel
+
 // post with a domed top: hulls of these are tunnels with an arched roof, which prints without supports
 module dome(x, y, d, top) translate([x, y, 0]) { translate([0, 0, -1]) cylinder(d = d, h = top - d/2 + 1, $fn = 48); translate([0, 0, top - d/2]) sphere(d = d, $fn = 48); }
-// arched opening that widens like a trumpet toward p, heading a
-module mouth(p, a, d, top, l = 8) {
-  n = 8;
-  function at(i) = let (t = min(1, i/n), g = mouth_flare*(1 - sqrt(1 - t*t)), u = -l + l*i/n) [p[0] + u*cos(a), p[1] + u*sin(a), d + 2*g, top + g];
-  for (i = [0:n - 1]) hull() for (q = [at(i), at(i + 1)]) dome(q[0], q[1], q[2], q[3]);
-  hull() for (q = [at(n), at(3*n)]) dome(q[0], q[1], q[2], q[3]);
+// arched opening that widens like a trumpet toward p, heading a; n cables side by side
+module mouth(p, a, n = 1, l = 10) {
+  k = 8;
+  function at(i) = let (t = min(1, max(0, i - 4)/(k - 4)), g = mouth_flare*(1 - sqrt(1 - t*t))) [-l + l*i/k, exit_d + 2*g, exit_top + g];
+  module ring(q) for (y = n > 1 ? [-(n - 1)/2, (n - 1)/2] : [0]) dome(q[0], y*exit_d, q[1], q[2]);
+  translate([p[0], p[1], 0]) rotate(a) {
+    for (i = [0:k - 1]) hull() { ring(at(i)); ring(at(i + 1)); }
+    hull() { ring(at(k)); ring(at(3*k)); }
+  }
 }
 // ---- hollow ----
 room_top = platform_h - ceiling;
@@ -356,8 +361,8 @@ module hollow() {
   translate([0, 0, -1]) linear_extrude(room_top + 1) room_plan();
   translate([0, 0, -1]) linear_extrude(bottom_t + 0.2 + 1) room_plan(ledge);
   at_clips() clip_bump_shape(clip_bump - clip_play + 0.25, clip_w + 1.5);
-  for (m = [0, 1]) mirror([m, 0, 0]) mouth(kb_exit, kb_turn, kb_d, kb_top);
-  mouth([0, plat_d + 0.3], 90, mid_d, mid_top);
+  for (m = [0, 1]) mirror([m, 0, 0]) mouth(kb_exit, kb_turn);
+  mouth([0, plat_d + 0.3], 90, 2);
 }
 // 45 deg ridge along the wall, x = 0 at the wall
 module clip_bump_shape(d, w) translate([0, w/2, clip_z]) rotate([90, 0, 0]) linear_extrude(w) polygon([[-0.6, -d - 0.6], [d, 0], [-0.6, d + 0.6]]);
@@ -408,7 +413,7 @@ module mute() translate([0, seat_y, slab_h - seat_depth]) {
 module cable() color("#ff7f00") {
   back = seat_y + mute_d/2;
   translate([-6, back, cable_z - plug_h/2]) cube([12, plug_out, plug_h]);
-  pts = concat([[0, back + plug_out, cable_z]], mute_path, [[-3.5, plat_d + 30, 2.5]]);
+  pts = concat([[0, back + plug_out, cable_z]], mute_path, [[-2.75, plat_d + 30, 2.5]]);
   for (i = [0:len(pts) - 2]) hull() for (p = [pts[i], pts[i + 1]]) translate(p) sphere(d = 4, $fn = 24);
 }
 
