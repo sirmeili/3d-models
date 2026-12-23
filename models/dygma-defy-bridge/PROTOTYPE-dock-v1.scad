@@ -36,7 +36,7 @@ channel_w = 8;
 gap = 164;         // between the two Top Leg tips; changes the Arms only
 splay = 40;        // [0:2.5:60] total angle between the two lines through each Half's feet (20 per side); changes the Arms only
 leg_spacing = 136; // Top Leg tip to Bottom Leg tip (from a reference holder)
-deck_forward = 0;  // [0:50] how far the Stream Deck sits toward the typist, relative to the feet
+deck_forward = 0;  // [-60:20] how far the whole Dock sits toward the typist, relative to the feet; negative = farther back; changes the Arms only
 boss_d = 10.4;     // boss inside the leg loop (from the reference holder)
 loop_r = 13;       // outer radius of the loop's rounded end (upper bound from the holder's stop)
 foot_floor = 2;    // floor under each foot

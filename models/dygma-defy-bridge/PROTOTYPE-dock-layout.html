@@ -1,612 +1,268 @@
 <!DOCTYPE html>
 <!--
-  PROTOTYPE — throwaway. Answers issue #12 (Dygma Defy bridge: Dock layout).
-  Plan: three variants of the Dock layout, one per Hub Bay option, switchable via ?variant=A|B|C
-  and the bottom bar (or ← →). Top-down plan + a side view + live cable lengths and clearances.
-  All sizes are NOMINAL until #10's measurements land; change them in the left panel.
-  Not the model. Only the decisions carry forward into #11 / the .scad.
+  PROTOTYPE - throwaway. Issue #12 (Dygma Defy bridge: Dock layout).
+  Top-down layout of the simplified V1 (Dock + two Arms), drawn from PROTOTYPE-dock-v1.scad's values.
+  Move things, see the clearances and which parts need reprinting, then copy the values into the .scad.
+  Replaces the earlier hub/Neuron sketch (still in this branch's history, commit d4b7aa1).
+  Frame: the keyboard's Top Legs stay put. x = right, y = away from the typist, y = 0 is where the
+  printed platform's front edge sits. PRINTED and GEO must match the .scad.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROTOTYPE · Defy bridge Dock layout (#12)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · Defy bridge V1 layout (#12)</title>
 <style>
-  :root { --bg:#f6f5f2; --ink:#222; --mute:#777; --line:#bbb; --warn:#b3261e; --ok:#1b6e3a; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:13px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:8px 14px; background:#222; color:#fff; display:flex; gap:16px; align-items:baseline; }
-  header b { font-size:15px; }
-  header span { color:#bbb; }
-  main { display:grid; grid-template-columns: 250px 1fr 430px; gap:10px; padding:10px; padding-bottom:70px; }
-  .panel { background:#fff; border:1px solid #ddd; border-radius:6px; padding:10px; }
-  h3 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:#555; }
-  label { display:grid; grid-template-columns: 1fr 52px; gap:4px; align-items:center; margin:3px 0; }
-  label input[type=range] { grid-column: 1 / 3; width:100%; }
-  label .v { text-align:right; font-variant-numeric: tabular-nums; }
-  .nom { color:#a66b00; font-size:11px; }
-  select { width:100%; margin:2px 0 6px; }
-  svg { width:100%; background:#fff; border:1px solid #ddd; border-radius:6px; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  td, th { border-bottom:1px solid #eee; padding:3px 4px; text-align:left; vertical-align:top; }
-  th { color:#666; font-weight:600; }
-  td.n { text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
-  .warn { color:var(--warn); }
-  .ok { color:var(--ok); }
-  .msgs div { margin:3px 0; }
-  .vdesc { margin:0 0 8px; color:#444; }
-  #bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:#111; color:#fff;
-         border-radius:999px; padding:6px 10px; display:flex; gap:10px; align-items:center;
-         box-shadow:0 4px 18px rgba(0,0,0,.35); z-index:9; font-weight:600; }
-  #bar button { background:#333; color:#fff; border:0; border-radius:999px; width:30px; height:30px; font-size:16px; cursor:pointer; }
-  #bar button:hover { background:#555; }
-  pre { white-space:pre-wrap; font-size:11px; background:#f3f3f3; padding:6px; max-height:220px; overflow:auto; }
-  .legend span { display:inline-block; margin-right:10px; }
-  .sw { display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:4px; }
+  :root { --ink:#23272b; --mute:#626a72; --line:#d5d9dd; --bg:#f3f4f5; --warn:#a8261c; --ok:#1d6b3c; --dock:#8fb3d9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:10px 16px; background:#23272b; color:#fff; }
+  header span { color:#c3c8cd; margin-left:10px; }
+  main { display:grid; grid-template-columns:290px minmax(0,1fr) 310px; gap:12px; padding:12px; align-items:start; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:12px; }
+  h2 { margin:0 0 8px; font-size:14px; }
+  .ctl { margin:0 0 14px; }
+  .ctl .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .ctl input[type=range] { width:100%; margin:4px 0 0; }
+  .ctl input[type=number] { width:70px; font:inherit; text-align:right; padding:2px 4px; }
+  .hint { color:var(--mute); font-size:12px; }
+  button { font:inherit; padding:5px 10px; border:1px solid #b5bbc1; border-radius:5px; background:#fff; cursor:pointer; }
+  button:hover { background:#eef1f3; }
+  svg { display:block; width:100%; background:#fff; border:1px solid var(--line); border-radius:6px; touch-action:none; user-select:none; }
+  .drag { cursor:grab; } .drag:active { cursor:grabbing; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:4px 0; border-bottom:1px solid #eceef0; vertical-align:top; }
+  td + td { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; padding-left:8px; }
+  .warn { color:var(--warn); } .ok { color:var(--ok); }
+  #msgs div { margin:0 0 6px; }
+  pre { margin:0 0 8px; padding:8px; background:#f3f4f5; font-size:12px; white-space:pre-wrap; }
+  label.chk { display:flex; gap:6px; align-items:flex-start; margin:0 0 14px; }
+  @media (max-width:1050px) { main { grid-template-columns:1fr; } #mid { order:-1; } }
 </style>
 </head>
 <body>
-<header><b>PROTOTYPE · Dygma Defy bridge — Dock layout</b><span>issue #12 · throwaway · sizes nominal until #10</span></header>
+<header><b>PROTOTYPE · Defy bridge V1 layout</b><span>Issue 12. Throwaway, sizes in mm.</span></header>
 <main>
-  <div class="panel" id="controls"></div>
   <div>
-    <div class="panel" style="margin-bottom:10px">
-      <h3 id="vtitle"></h3>
-      <p class="vdesc" id="vdesc"></p>
-      <div class="legend" id="legend"></div>
+    <div class="panel">
+      <h2>Adjust</h2>
+      <div id="controls"></div>
+      <button id="match">Match printed spacing</button>
+      <button id="reset">Reset to printed</button>
+      <p class="hint">"Match printed spacing" changes only the Gap, so the Halves end up as close to the Stream Deck as on your printed set.</p>
     </div>
-    <svg id="plan" viewBox="-330 -90 660 430"></svg>
-    <div style="height:10px"></div>
-    <svg id="side" viewBox="0 0 660 260"></svg>
+  </div>
+  <div id="mid">
+    <svg id="plan" viewBox="-255 -170 510 300" role="img" aria-label="Top-down layout of the Dock, Arms, Stream Deck, MuteMe and keyboard Halves"></svg>
+    <p class="hint">Drag the Stream Deck, the MuteMe or a Half. The dashed outlines show your printed set. Grid is 20 mm; you sit at the bottom.</p>
   </div>
   <div>
-    <div class="panel" style="margin-bottom:10px">
-      <h3>Checks</h3><div class="msgs" id="msgs"></div>
-    </div>
-    <div class="panel" style="margin-bottom:10px">
-      <h3>Bays and plug room</h3><div id="bays"></div>
-    </div>
-    <div class="panel" style="margin-bottom:10px">
-      <h3>Cables (est.)</h3><div id="cables"></div>
-    </div>
-    <div class="panel">
-      <h3>State <button id="copy" style="float:right;font-size:11px">Copy as markdown</button></h3>
-      <pre id="state"></pre>
-    </div>
+    <div class="panel"><h2>What to reprint</h2><div id="reprint"></div></div>
+    <div class="panel"><h2>Distances</h2><table id="dist"></table>
+      <p class="hint">The Halves' outline was traced from a photo at 25° tent, so its inner edge can be off by about 3 mm. Trust the change from printed more than the estimate itself.</p></div>
+    <div class="panel"><h2>Checks</h2><div id="msgs"></div></div>
+    <div class="panel"><h2>Values for PROTOTYPE-dock-v1.scad</h2><pre id="vals"></pre>
+      <button id="copy">Copy values</button> <button id="link">Copy link</button></div>
   </div>
 </main>
-<div id="bar"><button id="prev">←</button><span id="vlabel"></span><button id="next">→</button></div>
-
 <script>
-// ---------- parameters (nominal; orange = waiting on #10 or unchecked) ----------
-const P = {
-  tent: 25, splay: 20, gap: 240,
-  halfW: 165, halfD: 135, palmD: 75,          // Half: inner→outer edge (flat), top→bottom end, palm rest
-  legSpacing: 136, legInset: 12, topLegY: 18,  // leg tips: apart (136 = boss centres in a reference holder STL, not yet measured), from inner edge, from top end
-  kbPortX: 30, kbBendR: 20,                    // keyboard port: from inner corner along top end; cable bend radius
-  dockW: 140, dockD: 200, dockH: 16,
-  hubL: 165, hubW: 65.5, hubH: 17.5,           // TP-Link UH720
-  sHubL: 95, sHubW: 30, sHubH: 12,             // small spare-port hub (fallback)
-  neuL: 55, neuW: 35, neuH: 12,                // Neuron
-  riserBase: 8, wall: 2.5, clear: 3, armT: 4,
-  // plugs: body length from the socket face to where the cable can start to bend, incl. strain relief
-  plugC: 25, plugCRA: 13, plugA: 40, plugB: 35, plugDC: 30, cableR: 15, panelD: 30, spacerSock: 15,
-  pcRun: 1200,                                 // Cable Exit → PC, along the desk
-  verimark: 'front', frontPorts: 2,
-  neuPorts: 'sides', neuRot: '0', neuRA: 'no', hubFace: 'front', hubEnd: 'W',
-};
-const NOMINAL = new Set(['halfW','halfD','palmD','legSpacing','legInset','topLegY','kbPortX','kbBendR','neuL','neuW','sHubL','sHubW','plugC','plugCRA','plugA','plugB','plugDC','cableR']);
-const SLIDERS = [
-  ['tent','Tent angle °',5,60,1], ['splay','Splay total °',0,30,2.5], ['gap','Gap (Top Leg tips) mm',150,320,1],
-  ['halfW','Half width mm',140,200,1], ['legSpacing','Leg tip spacing mm',80,200,1], ['legInset','Leg tip from inner edge',0,40,1],
-  ['kbPortX','KB port from inner corner',5,80,1], ['kbBendR','KB cable bend radius',5,50,1],
-  ['dockW','Dock min width',110,220,1], ['dockD','Dock min depth',160,260,1],
-  ['hubL','Hub length',60,200,0.5], ['hubW','Hub width',20,90,0.5], ['hubH','Hub height',8,30,0.5],
-  ['neuL','Neuron length',30,90,1], ['neuW','Neuron width',20,60,1],
-  ['plugC','USB-C plug body',15,40,1], ['plugCRA','USB-C right-angle body',8,25,1], ['plugA','USB-A plug body',25,55,1],
-  ['plugB','USB-B plug body',20,50,1], ['plugDC','Barrel plug body',15,45,1], ['cableR','Device cable bend radius',5,40,1],
-  ['pcRun','Desk run to PC mm',300,2500,50],
+// ---- printed set; same names as the .scad ----
+const PRINTED = { gap:164, splay:40, deck:0, mute:0, link:true };   // deck / mute: mm moved away from the typist
+const GEO = { leg_spacing:136, top_leg_y:75, seat_gap:30, seat_r:30.25, seat_wall:8, mute_r:29.75,
+  block_l:12, block_w:24, bottom_joint_y:-52.8, top_joint_y:62, joint_l:9, joint_head:13, arm_w:18, pad_r:16, pad_out:16,
+  side_a:[58.41,4.87], side_b:[41.82,70.04], stand_y0:5.2, plat_grow:3.2, plat_d:90.39 };
+// platform outline (plat_outline()), Stream Deck + stand seen from above (Elgato's STEP), Half (half_outline)
+const PLAT = [[56,.1],[57.4,.9],[58.8,2.3],[60.3,4.6],[61.3,7.6],[61.5,10.7],[44.2,78.6],[41.7,83.9],[39.9,86.7],[38.2,88.5],[35.8,89.9],[34.2,90.4],[-34.2,90.4],[-35.8,89.9],[-38.2,88.5],[-39.9,86.7],[-41.7,83.9],[-44.2,78.6],[-61.5,10.7],[-61.3,7.6],[-60.3,4.6],[-58.8,2.3],[-57.4,.9],[-56,.1]];
+const DECK_R = [[53.3,-5.8],[56.7,-5],[57.8,-4.1],[58.6,-2.9],[58.8,1],[58.8,48.4],[58.2,56.7],[56.4,58.3],[53.9,59],[46.9,72.9],[37.4,83.6],[35.8,85],[28,89.5],[22.8,90.3]];
+const DECK = [...DECK_R, ...DECK_R.map(([x,y]) => [-x,y]).reverse()];
+const HALF = [[-15.6,35.4],[-20,29.1],[-24.2,7.5],[-28.4,-14],[-31.5,-32.6],[-39,-48.2],[-46.2,-58.7],[-50.2,-72.2],[-44.9,-86.3],[-33.8,-95],[-29.8,-103.1],[-29.7,-118.5],[-28.9,-137.4],[-27.5,-154.9],[-25.9,-158.9],[81,-163],[100.3,-89],[109.9,-9.4],[66.9,25.2],[7.6,38.6]];
+
+const CTL = [
+  ['deck','Stream Deck, back (+) or forward (-)',-20,60,1,'Moves the Dock against the keyboard.'],
+  ['mute','MuteMe, back (+) or forward (-)',-20,60,1,'Moving it against the Stream Deck needs a new Dock.'],
+  ['gap','Gap between the Top Leg tips',130,220,1,'Smaller brings both Halves in.'],
+  ['splay','Splay, both Halves together (°)',0,60,1,'Half of this is each side\'s angle.'],
 ];
-const SELECTS = [
-  ['neuPorts','Neuron ports (unmeasured)', [['sides','Halves on the ends, host on a long edge'],['oneEdge','All 3 on one long edge'],['twoOne','Halves on one long edge, host opposite']]],
-  ['neuRot','Neuron rotation in its Bay', [['0','0°'],['90','90°'],['180','180°'],['270','270°']]],
-  ['neuRA','Keyboard plugs at the Neuron', [['no','Straight USB-C'],['yes','Right-angle USB-C']]],
-  ['hubFace','Hub data ports face (check on UH720)', [['front','One long side'],['both','Both long sides'],['top','Top face']]],
-  ['hubEnd','Hub upstream + power end', [['W','Left end'],['E','Right end']]],
-  ['verimark','VeriMark', [['front','Dock front edge, by MuteMe'],['arm','Right Arm, by trackball'],['none','Leave out']]],
-  ['frontPorts','Front USB ports', [['0','None'],['1','1'],['2','2'],['3','3']]],
-];
+let S = { ...PRINTED };
+const rad = d => d*Math.PI/180, $ = id => document.getElementById(id);
+const clampTo = (k, v) => { const c = CTL.find(c => c[0] === k); return Math.min(c[3], Math.max(c[2], v)); };
 
-const VARIANTS = {
-  A: { name: 'Plan A · hub under Deck Riser',
-       desc: 'One powered UH720 lies flat in an open-bottom Hub Bay under the Deck Riser, so the Riser rises to clear it. Everything plugs into it. Two cables leave through the Cable Exit: the data cable and the 12 V lead.' },
-  B: { name: 'Plan A · hub under right Half',
-       desc: 'The UH720 sits on the right Arm, between the Top and Bottom Legs, under the tented Half. The Dock keeps only the Neuron, so every device cable crosses the right Spacer to the hub.' },
-  C: { name: 'Fallback · small hub in Dock',
-       desc: 'A small spare-port hub (plus the VeriMark) sits in the Dock beside the Neuron. The Neuron, Stream Deck and MuteMe run straight out through the Cable Exit: 4 cables, plus power if the small hub is powered.' },
-};
-const KEYS = Object.keys(VARIANTS);
-let variant = new URLSearchParams(location.search).get('variant') || 'A';
-if (!VARIANTS[variant]) variant = 'A';
+// ---- geometry ----
+const place = (s, st) => { const a = rad(st.splay/2), c = Math.cos(a), n = Math.sin(a);   // foot_frame()
+  return ([x,y]) => [s*(st.gap/2 + x*c - y*n), GEO.top_leg_y + x*n + y*c]; };
+const sideAng = Math.atan((GEO.side_a[0]-GEO.side_b[0])/(GEO.side_b[1]-GEO.side_a[1]));
+const sideX = y => GEO.side_a[0] - (y - GEO.stand_y0 - GEO.side_a[1])*Math.tan(sideAng) + GEO.plat_grow/Math.cos(sideAng);
+// largest or smallest x where an outline crosses height y
+function edgeX(poly, y, pick) { const xs = [];
+  poly.forEach((a,i) => { const b = poly[(i+1)%poly.length];
+    if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y-a[1])*(b[0]-a[0])/(b[1]-a[1])); });
+  return xs.length ? pick(...xs) : null; }
+// sideways space between a Half and an outline: smallest over all heights; negative = overlap
+function space(st, outline) { const h = HALF.map(place(1, st)); let best = { d:Infinity };
+  for (let y = -170; y <= 170; y += .5) { const a = edgeX(h, y, Math.min), b = edgeX(outline, y, Math.max);
+    if (a != null && b != null && a-b < best.d) best = { d:a-b, y, x0:b, x1:a }; }
+  return best; }
+const shift = (p, dy) => p.map(([x,y]) => [x, y+dy]);
+const muteY = st => -(GEO.seat_gap + GEO.seat_r) + st.mute;                      // keyboard frame
+const circle = (x, y, r) => Array.from({length:72}, (_,i) => [x + r*Math.cos(i*Math.PI/36), y + r*Math.sin(i*Math.PI/36)]);
+function hull(p) { p = [...p].sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  const half = q => { const h = []; for (const c of q) { while (h.length > 1 && (h.at(-1)[0]-h.at(-2)[0])*(c[1]-h.at(-2)[1]) - (h.at(-1)[1]-h.at(-2)[1])*(c[0]-h.at(-2)[0]) <= 0) h.pop(); h.push(c); } h.pop(); return h; };
+  return [...half(p), ...half([...p].reverse())]; }
 
-// ---------- geometry helpers ----------
-const rad = d => d * Math.PI / 180;
-const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], (a[2]||0)-(b[2]||0));
-const pathLen = pts => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
-const add2 = (a, b, k = 1) => [a[0] + b[0]*k, a[1] + b[1]*k];
-const BUY = [100,150,250,300,500,1000,1500,1800,2000,3000];
-const buy = mm => (BUY.find(b => b >= mm) || Math.ceil(mm/500)*500);
-const fmtM = mm => mm >= 1000 ? (mm/1000).toFixed(mm % 1000 ? 1 : 0) + ' m' : mm + ' mm';
-const bbox = pts => pts.reduce((b, p) => ({ minX:Math.min(b.minX,p[0]), maxX:Math.max(b.maxX,p[0]), minY:Math.min(b.minY,p[1]), maxY:Math.max(b.maxY,p[1]) }),
-  { minX:Infinity, maxX:-Infinity, minY:Infinity, maxY:-Infinity });
-const overlap = (a, b) => a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY;
-
-// Half frame: local x = outward from inner edge (plan projection), y = toward typist from top end.
-function halfFrame(side, splayTotal) {
-  const s = side === 'R' ? 1 : -1;
-  const phi = -s * rad(splayTotal / 2);           // V opens toward the typist
-  const piv = [s * P.gap / 2, P.topLegY];          // Pivot under the Top Leg tip
-  const tip = [P.legInset, P.topLegY];
-  return ([x, y]) => {
-    const lx = s * (x - tip[0]), ly = y - tip[1];
-    return [piv[0] + lx*Math.cos(phi) - ly*Math.sin(phi), piv[1] + lx*Math.sin(phi) + ly*Math.cos(phi)];
-  };
+function derive(st) {
+  const d = {};
+  d.deck_forward = -st.deck;
+  d.seat_gap = GEO.seat_gap + st.deck - st.mute;
+  d.top_leg_y = GEO.top_leg_y + d.deck_forward;                                  // .scad frame from here on
+  d.seat_y = -(d.seat_gap + GEO.seat_r);
+  // the front sockets sit on the slab's straight sides; follow the MuteMe if it comes too close to the platform
+  d.bottom_joint_y = d.seat_gap < 26 ? +(d.seat_y + 7.45).toFixed(2) : GEO.bottom_joint_y;
+  d.joints = [[sideX(GEO.top_joint_y), GEO.top_joint_y, sideAng], [GEO.seat_r + GEO.seat_wall + GEO.block_l + .3, d.bottom_joint_y, 0]];
+  d.deckSpace = space(st, shift(DECK, st.deck));
+  d.muteSpace = space(st, circle(0, muteY(st), GEO.mute_r));
+  d.deckMute = (Math.min(...DECK.map(p => p[1])) + st.deck) - (muteY(st) + GEO.mute_r);
+  const a = rad(st.splay/2);
+  d.dockLen = GEO.plat_d - d.seat_y + GEO.seat_r + GEO.seat_wall;
+  d.bedW = 2*(1 + GEO.pad_out + Math.max(...d.joints.map(j => (st.gap/2 - j[0])*Math.cos(a) + (d.top_leg_y - j[1])*Math.sin(a) + GEO.joint_l + GEO.joint_head/2)));
+  d.padRoom = st.gap/2 - GEO.pad_r - sideX(d.top_leg_y) - 1;                      // same check as the .scad
+  return d;
 }
-const wp = () => P.halfW * Math.cos(rad(P.tent));
-const undersideH = (x, tent = P.tent) => Math.max(0, (P.halfW*Math.cos(rad(tent)) - x) * Math.tan(rad(tent)));
-const kbPortH = () => undersideH(P.kbPortX) + 8;
-function sBendRun(dh, r) { if (dh >= 2*r) return 2*r; const c = 1 - dh/(2*r); return 2*r*Math.sqrt(1 - c*c); }
-function minTentFor(xmax, need) { for (let t = 5; t <= 60; t += 0.5) if (undersideH(xmax, t) >= need) return t; return null; }
+const P0 = derive(PRINTED);
 
-// ---------- plugs, devices and keep-outs ----------
-// b: body length out of the socket face; w: body width; h: body height
-const PLUG = t => ({ C:{ b:P.plugC, w:12, h:7, name:'USB-C' }, CRA:{ b:P.plugCRA, w:12, h:7, name:'USB-C right-angle' },
-  A:{ b:P.plugA, w:17, h:9, name:'USB-A' }, B:{ b:P.plugB, w:14, h:12, name:'USB-B' }, DC:{ b:P.plugDC, w:10, h:10, name:'5.5 mm barrel' } })[t];
-
-function faceGeom(w0, h0, face, t) {
-  return { N:{ p:[t*w0,0], n:[0,-1], tan:[1,0] }, S:{ p:[t*w0,h0], n:[0,1], tan:[1,0] },
-           W:{ p:[0,t*h0], n:[-1,0], tan:[0,1] }, E:{ p:[w0,t*h0], n:[1,0], tan:[0,1] },
-           T:{ p:[t*w0,h0/2], n:[0,0], tan:[1,0] } }[face];
-}
-// device placed in the Dock frame: rotated by rot, its rotated bounding box's top-left at (ox, oy)
-function dockXform(w0, h0, rot, ox, oy) {
-  const r = rad(rot), c = Math.round(Math.cos(r)*1e6)/1e6, s = Math.round(Math.sin(r)*1e6)/1e6;
-  const rv = ([x, y]) => [x*c - y*s, x*s + y*c];
-  const bw = Math.abs(w0*c) + Math.abs(h0*s), bh = Math.abs(w0*s) + Math.abs(h0*c);
-  return { T: ([x, y]) => { const d = rv([x - w0/2, y - h0/2]); return [ox + bw/2 + d[0], oy + bh/2 + d[1]]; }, Nv: rv, bw, bh };
-}
-function makeDev(name, w0, h0, H, z0, xf, ports, cls) {
-  const dev = { name, w0, h0, H, z0, ...xf, cls, ports: [] };
-  dev.corners = [[0,0],[w0,0],[w0,h0],[0,h0]].map(dev.T);
-  for (const p of ports) {
-    const f = faceGeom(w0, h0, p.face, p.t), pl = PLUG(p.type);
-    const top = p.face === 'T';
-    const R = top || p.type === 'CRA' ? 0 : P.cableR;
-    const hw = pl.w / 2, n = f.n, tn = f.tan;
-    const g = { ...p, pl, R, pos: dev.T(f.p), zc: z0 + (top ? H : H/2) };
-    if (top) {
-      g.body = [add2(f.p, tn, -hw), add2(f.p, tn, hw), add2(add2(f.p, tn, hw), [0,1], pl.h), add2(add2(f.p, tn, -hw), [0,1], pl.h)].map(dev.T);
-      g.bend = g.body; g.zTop = z0 + H + pl.b + P.cableR;
-      g.seq = [[...g.pos, g.zTop], [...g.pos, g.zTop]];
-    } else {
-      const a = add2(f.p, tn, -hw), b = add2(f.p, tn, hw);
-      g.body = [a, b, add2(b, n, pl.b), add2(a, n, pl.b)].map(dev.T);
-      g.bend = [add2(a, n, pl.b), add2(b, n, pl.b), add2(b, n, pl.b + R), add2(a, n, pl.b + R)].map(dev.T);
-      g.zTop = g.zc + pl.h / 2;
-      g.seq = [[...g.pos, g.zc], [...dev.T(add2(f.p, n, pl.b)), g.zc], [...dev.T(add2(f.p, n, pl.b + R)), Math.min(g.zc, 4)]];
-    }
-    g.keep = pl.b + R;
-    dev.ports.push(g);
-  }
-  dev.env = bbox([...dev.corners, ...dev.ports.flatMap(g => [...g.body, ...g.bend])]);
-  dev.port = id => dev.ports.find(g => g.id === id);
-  return dev;
-}
-// build a device whose envelope's top-left lands at (ex, ey); returns the placed device
-function placeDock(name, w0, h0, H, rot, ports, cls, ex, ey, centerX = true) {
-  const probe = makeDev(name, w0, h0, H, 0, dockXform(w0, h0, rot, 0, 0), ports, cls);
-  const ox = centerX ? -(probe.env.minX + probe.env.maxX) / 2 : ex - probe.env.minX;
-  return makeDev(name, w0, h0, H, 0, dockXform(w0, h0, rot, ox, ey - probe.env.minY), ports, cls);
-}
-function neuronPorts() {
-  const kt = P.neuRA === 'yes' ? 'CRA' : 'C';
-  return { sides:  [{ id:'kbL', face:'W', t:.5, type:kt }, { id:'kbR', face:'E', t:.5, type:kt }, { id:'host', face:'N', t:.5, type:'C' }],
-           oneEdge:[{ id:'kbL', face:'N', t:.2, type:kt }, { id:'host', face:'N', t:.5, type:'C' }, { id:'kbR', face:'N', t:.8, type:kt }],
-           twoOne: [{ id:'kbL', face:'N', t:.3, type:kt }, { id:'kbR', face:'N', t:.7, type:kt }, { id:'host', face:'S', t:.5, type:'C' }] }[P.neuPorts];
-}
-// hub ports: consumers in left→right order, on fixed-pitch slots centred on the face
-function hubPorts(consumers, length, nSlots, upType, faceMap) {
-  const pitch = length / nSlots, out = [];
-  const front = consumers.filter(c => !(P.hubFace === 'both' && c.back));
-  const back = consumers.filter(c => P.hubFace === 'both' && c.back);
-  const put = (list, face) => list.forEach((c, i) => out.push({ id:c.id, face, type:'A', t: .5 + (i - (list.length-1)/2) * pitch / length }));
-  if (P.hubFace === 'top') put(consumers, 'T'); else { put(front, faceMap.front); put(back, faceMap.back); }
-  out.push({ id:'up', face:faceMap.end, t:.3, type:upType });
-  if (upType === 'B') out.push({ id:'dc', face:faceMap.end, t:.7, type:'DC' });
-  return { ports: out, pitch };
-}
-
-// ---------- layout per variant ----------
-function layout(v, splayTotal = P.splay) {
-  const L = { v, warn: [], info: [], cables: [], devs: [], halfDevs: [], panels: [] };
-  const rot = +P.neuRot, exitDepth = 10;
-
-  // who plugs into the hub (A, B) or small hub (C); order = left→right as they approach
-  const cons = [];
-  if (P.verimark === 'front') cons.push({ id:'vm', x:-48 });
-  if (v !== 'C') cons.push({ id:'sd', x:-12 }, { id:'mm', x:0 }, { id:'neu', x:12, back:true });
-  const fpN = +P.frontPorts;
-  for (let i = 0; i < fpN; i++) cons.push({ id:'fp'+i, x: i === 2 ? -62 : 48 + 14*i });
-  if (P.verimark === 'arm') cons.push({ id:'vm', x:200 });
-  cons.sort((a, b) => a.x - b.x);
-
-  // Neuron Bay at the back centre
-  const neu = placeDock('Neuron', P.neuL, P.neuW, P.neuH, rot, neuronPorts(), 'neuron', 0, exitDepth);
-  L.devs.push(neu); L.neu = neu;
-  let below = neu.env.maxY;
-
-  let hub = null, hubPitch = 0;
-  const seatFloor = P.dockH - 3 - 1.2;
-  if (v === 'A') {
-    const hp = hubPorts(cons, P.hubL, 9, 'B', { front:'S', back:'N', end:P.hubEnd });
-    hubPitch = hp.pitch;
-    hub = placeDock('UH720', P.hubL, P.hubW, P.hubH, 0, hp.ports, 'hub', 0, below + 2);
-    L.devs.push(hub); below = hub.env.maxY;
-  } else if (v === 'C') {
-    const hp = hubPorts(cons, P.sHubL, 4, 'C', { front:'S', back:'N', end:P.hubEnd });
-    hubPitch = hp.pitch;
-    hub = placeDock('small hub', P.sHubL, P.sHubW, P.sHubH, 0, hp.ports, 'hub', 0, below + 2);
-    L.devs.push(hub); below = hub.env.maxY;
-  }
-  L.hub = hub;
-
-  // Deck Riser + stand: in A it must cover the UH720; otherwise it keeps its nominal spot
-  const hubBody = hub ? bbox(hub.corners) : null;
-  const stand = { x:-59, w:118, h:82, y: v === 'A' ? Math.max(30, hubBody.minY - 6) : 38 };
-  if (v === 'A') {
-    const zTop = Math.max(P.hubH, ...hub.ports.map(g => g.zTop));
-    L.riserH = Math.max(P.riserBase, zTop + P.clear + P.wall - P.dockH);
-    if (P.hubFace === 'top') L.warn.push(`Top-facing ports: the USB-A plugs stand ${(P.plugA + P.cableR).toFixed(0)} mm above the hub, so the Riser grows to ${L.riserH.toFixed(0)} mm.`);
-    if (hubBody.maxY > stand.y + stand.h) L.warn.push(`The UH720 sticks out ${(hubBody.maxY - stand.y - stand.h).toFixed(0)} mm past the Riser footprint toward the MuteMe.`);
-  } else L.riserH = P.riserBase;
-  L.stand = stand;
-
-  // obstacles for the MuteMe seat: anything taller than the seat floor
-  const obst = [];
-  for (const d of L.devs) {
-    if (d.z0 + d.H > seatFloor) obst.push(bbox(d.corners));
-    for (const g of d.ports) if (g.zTop > seatFloor) obst.push(bbox([...g.body, ...g.bend]));
-  }
-  const r = 29;
-  let my = Math.max(P.dockD - 36, stand.y + stand.h + r + 4);
-  for (const o of obst) if (o.minX < r && o.maxX > -r) my = Math.max(my, o.maxY + r + 2);
-  L.mute = { c:[0, my], r };
-  L.dockD = Math.max(P.dockD, my + r + 7, below + P.wall);
-  if (L.dockD > P.dockD) L.info.push(`Dock deepens to ${L.dockD.toFixed(0)} mm so the MuteMe seat clears the plugs and bays behind it.`);
-
-  // Dock width: every envelope inside the walls, and clear of the Spacer sockets at the back corners
-  let half = P.dockW / 2;
-  const sockY = { minY: P.topLegY - 15, maxY: P.topLegY + 15 };
-  for (const d of L.devs) {
-    const e = d.env, ext = Math.max(-e.minX, e.maxX);
-    half = Math.max(half, ext + P.wall);
-    if (e.minY < sockY.maxY && e.maxY > sockY.minY) half = Math.max(half, ext + P.spacerSock);
-  }
-  if (v === 'A') half = Math.max(half, P.hubL/2 + P.wall);
-  L.dockW = half * 2;
-  if (L.dockW > P.dockW + 0.5) L.info.push(`Dock widens to ${L.dockW.toFixed(0)} mm to hold the bays with their plug room (and the Spacer sockets).`);
-  const dw = L.dockW, dd = L.dockD;
-
-  // Bay sizes
-  const sz = e => `${(e.maxX - e.minX).toFixed(0)} × ${(e.maxY - e.minY).toFixed(0)}`;
-  L.bays = L.devs.map(d => ({ name: d.name, body: `${d.w0} × ${d.h0} × ${d.H}`, env: sz(d.env), ports: d.ports }));
-  if (hub && hubPitch < 17 && P.hubFace !== 'top') L.warn.push(`Hub port pitch ~${hubPitch.toFixed(1)} mm is narrower than a 17 mm USB-A plug body: adjacent fat plugs collide. Use slim plugs or skip ports.`);
-  for (let i = 0; i < L.devs.length; i++) for (let j = i+1; j < L.devs.length; j++)
-    if (overlap(L.devs[i].env, L.devs[j].env)) L.warn.push(`${L.devs[i].name} and ${L.devs[j].name} plug room overlaps.`);
-
-  // ---- cable routes ----
-  const seqOut = g => g.seq;                       // from socket outward
-  const seqIn = g => [...g.seq].reverse();         // arriving at a socket
-  const join = (a, b) => [...a, [b[0][0], a[a.length-1][1], 4], ...b];   // L-shaped link between two runs
-  const fR = halfFrame('R', splayTotal);
-  const viaSpacerR = [dw/2, P.topLegY + 40, 4], spacerOut = [...fR([P.legInset - 4, P.topLegY + 40]), 4];
-
-  // keyboard cables: Half port -> out of top end -> drop -> Dock side -> Neuron plug
-  for (const side of ['L','R']) {
-    const f = halfFrame(side, splayTotal), s = side === 'R' ? 1 : -1;
-    const port = f([P.kbPortX, 0]), out = f([P.kbPortX, -Math.max(12, P.kbBendR)]);
-    const g = neu.port('kb' + side), arrive = seqIn(g);
-    const entry = [s*dw/2, arrive[0][1], 4];
-    const ph = kbPortH(), dh = ph - 4;
-    const avail = dist(port, out) + dist(out, entry);
-    const need = sBendRun(dh, P.kbBendR);
-    const crosses = Math.sign(arrive[0][0] - 0) !== s && Math.abs(arrive[0][0]) > 2;
-    L.cables.push({ id:'kb'+side, name:`Keyboard ${side === 'R' ? 'right' : 'left'} Half → Neuron`, ends:`USB-C ↔ ${g.pl.name}`, col:'#6a3d9a',
-      pts:[[...port, ph], [...out, ph*0.6], entry, ...arrive],
-      note: (avail < need ? `tight: ${avail.toFixed(0)} mm run for a ${dh.toFixed(0)} mm drop needs ~${need.toFixed(0)} mm. Use a down-angle USB-C at the Half.` : `drop ${dh.toFixed(0)} mm over ${avail.toFixed(0)} mm, OK at R${P.kbBendR}`) + (crosses ? ' · crosses the Dock to reach its Neuron port' : ''),
-      bad: avail < need });
-    const innerTop = f([0, 0]);
-    if (Math.abs(innerTop[0]) < dw/2 + 2) L.warn.push(`${side} Half's inner top corner overlaps the Dock (Gap too small for a ${dw.toFixed(0)} mm Dock).`);
-  }
-
-  // hub on the right Arm (B)
-  if (v === 'B') {
-    const hp = hubPorts(cons, P.hubL, 9, 'B', { front:'W', back:'E', end: P.hubEnd === 'W' ? 'N' : 'S' });
-    const x0 = P.legInset + 6;
-    const probe = makeDev('UH720', P.hubW, P.hubL, P.hubH, P.armT, { T: p => p, Nv: p => p }, hp.ports, 'hub');
-    const lenEnv = probe.env.maxY - probe.env.minY, rod = 6;
-    const room = P.legSpacing - rod - 2*P.clear;
-    const y0 = P.topLegY + rod/2 + P.clear + (room - lenEnv)/2 - probe.env.minY;
-    const local = makeDev('UH720', P.hubW, P.hubL, P.hubH, P.armT, { T: ([x, y]) => [x0 + x, y0 + y], Nv: p => p }, hp.ports, 'hub');
-    if (room < lenEnv) L.warn.push(`UH720 with its end plugs needs ${lenEnv.toFixed(0)} mm along the Half, but only ~${room.toFixed(0)} mm is clear between the legs at ${P.legSpacing} mm leg spacing (needs ≥ ${(lenEnv + rod + 2*P.clear).toFixed(0)} mm).`);
-    // height checks in Half-local x
-    const checks = [{ what:'hub body', x: x0 + P.hubW, need: P.armT + P.hubH + P.clear }];
-    for (const g of local.ports) {
-      const xs = [...g.body, ...g.bend].map(p => p[0]), xmax = Math.max(...xs);
-      checks.push({ what: `${g.id} plug`, x: xmax, need: g.zTop + P.clear });
-    }
-    L.sectionChecks = checks;
-    L.minTent = Math.max(...checks.map(c => minTentFor(c.x, c.need) ?? 99));
-    const worst = checks.reduce((a, c) => (undersideH(c.x) - c.need < undersideH(a.x) - a.need ? c : a));
-    const margin = undersideH(worst.x) - worst.need;
-    (margin >= 0 ? L.info : L.warn).push(`Tightest spot under the Half: ${worst.what}, ${margin.toFixed(1)} mm spare at ${P.tent}°. Minimum tent angle ${L.minTent > 60 ? '>60' : L.minTent}°.`);
-    hub = makeDev('UH720', P.hubW, P.hubL, P.hubH, P.armT, { T: ([x, y]) => fR([x0 + x, y0 + y]), Nv: v2 => add2(fR(v2), fR([0,0]), -1) }, hp.ports, 'hub');
-    L.halfDevs.push(hub); L.hub = hub; L.hubLocal = local; hubPitch = hp.pitch;
-    L.bays.push({ name:'UH720 (on Arm)', body:`${P.hubL} × ${P.hubW} × ${P.hubH}`, env:`${(local.env.maxX-local.env.minX).toFixed(0)} × ${lenEnv.toFixed(0)}`, ports: local.ports });
-  }
-
-  // Cable Exit at back centre, slots in a fixed order
-  const exitList = v === 'C' ? ['Neuron','Stream Deck','MuteMe','Small hub'] : ['Hub data','Hub 12 V'];
-  L.exitSlots = exitList.map((n, i) => ({ n, p:[(i - (exitList.length-1)/2) * 9, 0, 4] }));
-  const slot = n => L.exitSlots.find(s => s.n === n).p;
-
-  const toHub = (start, id) => {
-    const arrive = seqIn(hub.port(id));
-    if (v === 'B') return [...start, [dw/2 - 6, start[start.length-1][1], 4], viaSpacerR, spacerOut, ...arrive];
-    return join(start, arrive);
-  };
-  const sdStart = [[0, stand.y + 8, L.riserH + 55], [0, stand.y + 8, 4]];
-  const mmStart = [[0, my - r, 4], [0, my - r - 6, 4]];
-  const pc = v === 'C';
-  const neuStart = seqOut(neu.port('host'));
-  if (pc) {
-    L.cables.push({ id:'neu', name:'Neuron → PC', ends:'USB-C ↔ PC', col:'#1f78b4', pc, pts:[...neuStart, [slot('Neuron')[0], neuStart[neuStart.length-1][1], 4], slot('Neuron')] });
-    L.cables.push({ id:'sd', name:'Stream Deck → PC', ends:'USB-C ↔ PC', col:'#e31a1c', pc, pts:[...sdStart, [-dw/2 + 8, stand.y + 8, 4], [-dw/2 + 8, 4, 4], slot('Stream Deck')] });
-    L.cables.push({ id:'mm', name:'MuteMe → PC', ends:'USB-C ↔ PC', col:'#ff7f00', pc, pts:[...mmStart, [dw/2 - 8, my - r - 6, 4], [dw/2 - 8, 4, 4], slot('MuteMe')] });
-  } else {
-    L.cables.push({ id:'neu', name:'Neuron → hub', ends:'USB-C ↔ USB-A', col:'#1f78b4', pts: toHub(neuStart, 'neu') });
-    L.cables.push({ id:'sd', name:'Stream Deck → hub', ends:'USB-C ↔ USB-A', col:'#e31a1c', pts: toHub(sdStart, 'sd') });
-    L.cables.push({ id:'mm', name:'MuteMe → hub', ends:'USB-C ↔ USB-A', col:'#ff7f00', pts: toHub(mmStart, 'mm') });
-  }
-
-  // VeriMark + front ports: panel sockets at the front edge, each with its own body depth
-  const panel = (id, x) => {
-    const body = { x: x - 8, y: dd - P.panelD, w: 16, h: P.panelD };
-    L.panels.push({ id, ...body });
-    if (Math.abs(x) - 8 < r && dd - P.panelD < my + r) L.warn.push(`Panel socket ${id} runs into the MuteMe seat.`);
-    return [[x, dd, 6], [x, dd - P.panelD, 6], [x, dd - P.panelD - P.cableR, 4]];
-  };
-  const armBack = fR([P.legInset + 10, P.topLegY + 25]);
-  if (P.verimark === 'front') L.cables.push({ id:'vm', name:'VeriMark extension (front edge, left of MuteMe)', ends:'USB-A F panel ↔ USB-A M', col:'#33a02c', ext:true, pts: toHub(panel('vm', -48), 'vm') });
-  if (P.verimark === 'arm') {
-    const start = [[...armBack, 6]];
-    const pts = v === 'B' ? [...start, ...seqIn(hub.port('vm'))] : [...start, spacerOut, viaSpacerR, ...seqIn(hub.port('vm'))];
-    L.cables.push({ id:'vm', name:'VeriMark extension (right Arm, by trackball)', ends:'USB-A F panel ↔ USB-A M', col:'#33a02c', ext:true, pts });
-  }
-  for (let i = 0; i < fpN; i++) {
-    const x = i === 2 ? -62 : 48 + 14*i;
-    L.cables.push({ id:'fp'+i, name:`Front port ${i+1} extension`, ends:'panel ↔ USB-A M', col:'#b15928', ext:true, pts: toHub(panel('fp'+i, x), 'fp'+i) });
-  }
-  if (fpN && v === 'C') L.info.push('Front ports hang off the small hub: data only (and low power) unless it is powered.');
-  if (fpN && v !== 'C') L.info.push('Front ports hang off the powered UH720, so they can charge too.');
-
-  // exit cables
-  if (v === 'C') {
-    const s = seqOut(hub.port('up'));
-    L.cables.push({ id:'sh', name:'Small hub → Cable Exit → PC', ends:'USB-C ↔ PC', col:'#555', pc:true, pts:[...s, [s[s.length-1][0], 4, 4], slot('Small hub')] });
-  } else {
-    for (const [id, nm, sl, ends, power] of [['up','UH720 upstream → Cable Exit → PC','Hub data','USB-B ↔ USB-A/C (PC)',false], ['dc','UH720 12 V lead → Cable Exit → wall','Hub 12 V','barrel (adapter lead)',true]]) {
-      const s = seqOut(hub.port(id)), last = s[s.length-1];
-      const back = v === 'B' ? [spacerOut, viaSpacerR, [dw/2 - 10, 4, 4]] : [[last[0], 4, 4]];
-      L.cables.push({ id:'h'+id, name:nm, ends, col: power ? '#999' : '#555', pc:true, power, pts:[...s, ...back, slot(sl)] });
-    }
-  }
-
-  for (const c of L.cables) {
-    c.len = pathLen(c.pts) + (c.pc ? P.pcRun : 0);
-    c.est = Math.round((c.len * 1.1 + 60) / 10) * 10;   // +10 % slack, +60 mm service loop
-    c.buy = buy(c.est);
-  }
-  L.exitCount = exitList.length;
-  return L;
-}
-
-// ---------- rendering ----------
+// ---- drawing ----
 const NS = 'http://www.w3.org/2000/svg';
-const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent && parent.appendChild(e); return e; };
-const FILL = { stand:'#d9e6f2', neuron:'#e5dbf0', hub:'#fde0b8' };
-const pstr = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
-function drawDev(s, d, label) {
-  for (const g of d.ports) {
-    el('polygon', { points:pstr(g.bend), fill:'url(#hatch)', stroke:'#c77a00', 'stroke-dasharray':'2 2', 'stroke-width':.6 }, s);
-    el('polygon', { points:pstr(g.body), fill:'#c77a00', opacity:.45 }, s);
-  }
-  el('polygon', { points:pstr(d.corners), fill:FILL[d.cls], stroke:'#666' }, s);
-  const c = d.corners.reduce((a, p) => [a[0] + p[0]/4, a[1] + p[1]/4], [0,0]);
-  el('text', { x:c[0], y:c[1] + 3, 'text-anchor':'middle', 'font-size':8 }, s, label);
-}
-
-function drawPlan(L) {
-  const s = document.getElementById('plan'); s.innerHTML = '';
-  const defs = el('defs', {}, s), pat = el('pattern', { id:'hatch', width:4, height:4, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)' }, defs);
-  el('line', { x1:0, y1:0, x2:0, y2:4, stroke:'#c77a00', 'stroke-width':1, opacity:.5 }, pat);
-  for (let x = -320; x <= 320; x += 20) el('line', { x1:x, y1:-90, x2:x, y2:400, stroke:'#f0f0f0' }, s);
-  for (let y = -80; y <= 400; y += 20) el('line', { x1:-330, y1:y, x2:330, y2:y, stroke:'#f0f0f0' }, s);
-  el('text', { x:-320, y:-74, fill:'#999', 'font-size':10 }, s, '↑ back (away from typist) · grid 20 mm · top-down');
-  for (const side of ['L','R']) {
-    const f = halfFrame(side, P.splay), W = wp();
-    const poly = pts => pts.map(f).map(p => p.join(',')).join(' ');
-    el('polygon', { points: poly([[0,0],[W,0],[W,P.halfD],[0,P.halfD]]), fill:'#eeeeee', stroke:'#888' }, s);
-    el('polygon', { points: poly([[0,P.halfD],[W,P.halfD],[W,P.halfD+P.palmD],[0,P.halfD+P.palmD]]), fill:'#f7f7f7', stroke:'#bbb', 'stroke-dasharray':'3 3' }, s);
-    el('polygon', { points: poly([[-6,P.topLegY-14],[P.legInset+30,P.topLegY-14],[P.legInset+30,P.topLegY+P.legSpacing+14],[-6,P.topLegY+P.legSpacing+14]]), fill:'none', stroke:'#2a7', 'stroke-width':1.2 }, s);
-    for (const ly of [P.topLegY, P.topLegY + P.legSpacing]) {
-      const a = f([W, ly]), b = f([P.legInset, ly]);
-      el('line', { x1:a[0], y1:a[1], x2:b[0], y2:b[1], stroke:'#2a7', 'stroke-width':3, opacity:.5 }, s);
-      el('circle', { cx:b[0], cy:b[1], r:3, fill:'#2a7' }, s);
-    }
-    const c = f([W*0.7, P.halfD/2]);
-    el('text', { x:c[0], y:c[1], 'text-anchor':'middle', fill:'#888' }, s, (side === 'L' ? 'Left' : 'Right') + ' Half');
-    const sp = [side === 'R' ? L.dockW/2 : -L.dockW/2, P.topLegY], pv = f([P.legInset, P.topLegY]);
-    el('line', { x1:sp[0], y1:sp[1], x2:pv[0], y2:pv[1], stroke:'#2a7', 'stroke-width':8, opacity:.25 }, s);
-  }
-  for (const d of L.halfDevs) drawDev(s, d, 'UH720 on Arm');
-  // Dock
-  el('rect', { x:-L.dockW/2, y:0, width:L.dockW, height:L.dockD, fill:'#fafafa', stroke:'#333', 'stroke-width':1.5, rx:6 }, s);
-  for (const sx of [-1, 1]) el('rect', { x: sx > 0 ? L.dockW/2 - P.spacerSock : -L.dockW/2, y:P.topLegY - 15, width:P.spacerSock, height:30, fill:'#bfe5cf', opacity:.6 }, s);
-  const st = L.stand;
-  el('rect', { x:st.x, y:st.y, width:st.w, height:st.h, fill:'none', stroke:'#4a7bb7', 'stroke-width':1.2, 'stroke-dasharray':'6 3' }, s);
-  el('text', { x:st.x + 3, y:st.y + st.h - 4, 'font-size':8, fill:'#4a7bb7' }, s, `Deck Riser footprint (on top) · ${L.riserH.toFixed(0)} mm`);
-  for (const d of L.devs) {
-    el('rect', { x:d.env.minX, y:d.env.minY, width:d.env.maxX - d.env.minX, height:d.env.maxY - d.env.minY, fill:'none', stroke:'#999', 'stroke-dasharray':'1 2' }, s);
-    drawDev(s, d, d.name === 'Neuron' ? 'Neuron' : d.name);
-  }
-  for (const p of L.panels) el('rect', { x:p.x, y:p.y, width:p.w, height:p.h, fill:'#c77a00', opacity:.35, stroke:'#c77a00' }, s);
-  el('circle', { cx:L.mute.c[0], cy:L.mute.c[1], r:L.mute.r, fill:'#fff', 'fill-opacity':.7, stroke:'#f39', 'stroke-width':3 }, s);
-  el('text', { x:0, y:L.mute.c[1] + 3, 'text-anchor':'middle', 'font-size':9 }, s, 'MuteMe');
-  for (const c of L.cables) {
-    el('polyline', { points:pstr(c.pts), fill:'none', stroke:c.col, 'stroke-width':c.ext ? 1.4 : 1.8,
-      'stroke-dasharray': c.ext ? '5 3' : (c.power ? '2 2' : ''), 'stroke-linejoin':'round', opacity:.85 }, s);
-    el('circle', { cx:c.pts[0][0], cy:c.pts[0][1], r:2.2, fill:c.col }, s);
-  }
-  for (const sl of L.exitSlots) el('rect', { x:sl.p[0]-3.5, y:-6, width:7, height:8, fill:'#333' }, s);
-  el('text', { x:0, y:-10, 'text-anchor':'middle', 'font-size':9 }, s, `Cable Exit: ${L.exitSlots.map(x => x.n).join(' · ')}`);
-  el('text', { x:0, y:L.dockD + 14, 'text-anchor':'middle', 'font-size':9, fill:'#666' }, s, `Dock ${L.dockW.toFixed(0)} × ${L.dockD.toFixed(0)} mm · front edge`);
-  const vb = Math.max(430, L.dockD + 120);
-  s.setAttribute('viewBox', `-330 -90 660 ${vb}`);
-}
-
-function drawSide(L) {
-  const s = document.getElementById('side'); s.innerHTML = '';
-  const k = 1.6, desk = 245;
-  el('line', { x1:0, y1:desk, x2:660, y2:desk, stroke:'#444' }, s);
-  const plugRect = (x, z, w, h, col = '#c77a00') => el('rect', { x, y:z, width:w, height:h, fill:col, opacity:.45 }, s);
-  if (L.v === 'B') {
-    el('text', { x:10, y:16, 'font-size':11, fill:'#555' }, s, 'Section across the right Half at the hub (from the typist, inner edge on the left). Scale ×1.6');
-    const x0 = 80, W = wp(), t = rad(P.tent);
-    const X = x => x0 + x*k, Y = h => desk - h*k;
-    const ih = undersideH(0);
-    el('polygon', { points:`${X(0)},${Y(ih)} ${X(W)},${Y(0)} ${X(W) - 22*k*Math.sin(t)},${Y(0) - 22*k*Math.cos(t)} ${X(0) - 22*k*Math.sin(t)},${Y(ih) - 22*k*Math.cos(t)}`, fill:'#eee', stroke:'#888' }, s);
-    const loc = L.hubLocal, e = loc.env;
-    el('rect', { x:X(Math.min(-6, e.minX)), y:Y(P.armT), width:(Math.max(e.maxX, P.legInset + 30) - Math.min(-6, e.minX))*k, height:P.armT*k, fill:'#bfe5cf', stroke:'#2a7' }, s);
-    const hx = loc.corners[0][0];
-    el('rect', { x:X(hx), y:Y(P.armT + P.hubH), width:P.hubW*k, height:P.hubH*k, fill:FILL.hub, stroke:'#c77a00' }, s);
-    for (const g of loc.ports) {
-      if (g.face === 'W') plugRect(X(hx - g.keep), Y(g.zc + g.pl.h/2), g.keep*k, g.pl.h*k);
-      if (g.face === 'E') plugRect(X(hx + P.hubW), Y(g.zc + g.pl.h/2), g.keep*k, g.pl.h*k);
-      if (g.face === 'T') plugRect(X(g.pos[0] - g.pl.w/2), Y(g.zTop), g.pl.w*k, (g.pl.b + P.cableR)*k);
-    }
-    for (const c of L.sectionChecks) {
-      const ok = undersideH(c.x) >= c.need;
-      el('line', { x1:X(c.x), y1:Y(c.need - P.clear), x2:X(c.x), y2:Y(undersideH(c.x)), stroke: ok ? '#1b6e3a' : '#b3261e', 'stroke-width':1.5 }, s);
-    }
-    el('text', { x:X(0), y:Y(ih) - 40, 'font-size':10 }, s, `inner edge ${ih.toFixed(0)} mm up at ${P.tent}° · min tent ${L.minTent > 60 ? '>60' : L.minTent}°`);
-    el('text', { x:X(W) - 40, y:desk + 14, 'font-size':10 }, s, 'outer hinge');
-  } else {
-    el('text', { x:10, y:16, 'font-size':11, fill:'#555' }, s, 'Dock side view (back on the left, typist on the right). Scale ×1.6 · orange = plug bodies');
-    const X = y => 30 + y*k*1.05, Y = h => desk - h*k;
-    el('rect', { x:X(0), y:Y(P.dockH), width:L.dockD*k*1.05, height:P.dockH*k, fill:'#fafafa', stroke:'#333' }, s);
-    el('rect', { x:X(L.stand.y), y:Y(P.dockH + L.riserH), width:L.stand.h*k*1.05, height:L.riserH*k, fill:FILL.stand, stroke:'#666', opacity:.8 }, s);
-    for (const d of L.devs) {
-      const b = bbox(d.corners);
-      el('rect', { x:X(b.minY), y:Y(d.z0 + d.H), width:(b.maxY - b.minY)*k*1.05, height:d.H*k, fill:FILL[d.cls], stroke:'#666' }, s);
-      for (const g of d.ports) {
-        const pb = bbox([...g.body]);
-        if (g.face === 'T') plugRect(X(pb.minY), Y(g.zTop), (pb.maxY - pb.minY)*k*1.05, (g.pl.b + P.cableR)*k);
-        else plugRect(X(pb.minY), Y(g.zc + g.pl.h/2), Math.max(2, pb.maxY - pb.minY)*k*1.05, g.pl.h*k);
-      }
-      el('text', { x:X(b.minY), y:Y(d.z0 + d.H) - 3, 'font-size':9 }, s, d.name);
-    }
-    const sb = Y(P.dockH + L.riserH), sx = X(L.stand.y + 10);
-    el('polygon', { points:`${sx},${sb} ${sx + 84*k*0.7},${sb} ${sx + 84*k*0.7 - 84*k*0.707},${sb - 84*k*0.707}`, fill:'#ddd', stroke:'#555' }, s);
-    el('text', { x:sx + 60, y:sb - 40, 'font-size':10 }, s, `Stream Deck, riser ${L.riserH.toFixed(0)} mm`);
-    el('rect', { x:X(L.mute.c[1] - L.mute.r), y:Y(P.dockH + 22), width:L.mute.r*2*k*1.05, height:25*k, fill:'#fff', stroke:'#f39', rx:8 }, s);
-    el('text', { x:X(L.mute.c[1] - L.mute.r), y:Y(P.dockH + 26), 'font-size':10 }, s, 'MuteMe (3 mm seat)');
-  }
-}
-
-function render() {
-  try { history.replaceState(null, '', '?variant=' + variant); } catch (e) { /* sandboxed preview */ }
-  const L = layout(variant);
-  const Lmin = layout(variant, 0), Lmax = layout(variant, 30);
-  document.getElementById('vlabel').textContent = `${variant} (${VARIANTS[variant].name})`;
-  document.getElementById('vtitle').textContent = `${variant}: ${VARIANTS[variant].name}`;
-  document.getElementById('vdesc').textContent = VARIANTS[variant].desc;
-  document.getElementById('legend').innerHTML = '<span><i class="sw" style="border-color:#555"></i>cable in an underside groove</span><span><i class="sw" style="border-color:#33a02c;border-top-style:dashed"></i>extension to a panel socket</span><span style="color:#c77a00">■ plug body ▨ bend room</span><span style="color:#999">⋯ Bay envelope</span><span style="color:#2a7">green: Arms, legs, Spacer sockets</span>';
-  drawPlan(L); drawSide(L);
-
-  const m = [];
-  m.push(`<div>Cable Exit: <b>${L.exitCount}</b> cable${L.exitCount > 1 ? 's' : ''} (${L.exitSlots.map(s => s.n).join(', ')})</div>`);
-  m.push(`<div>Dock ${L.dockW.toFixed(0)} × ${L.dockD.toFixed(0)} mm · Deck Riser ${L.riserH.toFixed(0)} mm</div>`);
-  L.info.forEach(x => m.push(`<div class="ok">✓ ${x}</div>`));
-  L.warn.forEach(x => m.push(`<div class="warn">⚠ ${x}</div>`));
-  L.cables.filter(c => c.bad).forEach(c => m.push(`<div class="warn">⚠ ${c.name}: ${c.note}</div>`));
-  if (variant === 'B') {
-    const d = L.cables.filter(c => !c.id.startsWith('kb')).map(c => {
-      const a = Lmin.cables.find(x => x.id === c.id), b = Lmax.cables.find(x => x.id === c.id);
-      return a && b ? Math.abs(a.len - b.len) : 0; });
-    m.push(`<div>Splay 0→30° changes the Dock-to-hub cable runs by up to <b>${Math.max(...d, 0).toFixed(0)} mm</b>. That needs a slack loop at each Spacer.</div>`);
-  }
-  document.getElementById('msgs').innerHTML = m.join('');
-
-  let b = '<table><tr><th>Bay</th><th>Device</th><th>With plug room</th></tr>';
-  for (const bay of L.bays) {
-    b += `<tr><td><b>${bay.name}</b></td><td class="n">${bay.body}</td><td class="n"><b>${bay.env}</b></td></tr>`;
-    b += `<tr><td colspan="3" class="nom">${bay.ports.map(g => `${g.id}: ${g.pl.name} on ${g.face === 'T' ? 'top' : g.face} face, ${g.pl.b}${g.R ? ' + ' + g.R + ' bend' : ''} = ${g.keep} mm`).join(' · ')}</td></tr>`;
-  }
-  document.getElementById('bays').innerHTML = b + '</table>';
-
-  let t = '<table><tr><th>Cable</th><th>Ends</th><th class="n">est.</th><th class="n">buy</th></tr>';
-  for (const c of L.cables) t += `<tr><td>${c.name}${c.note ? `<br><span class="${c.bad ? 'warn' : 'nom'}">${c.note}</span>` : ''}${c.pc ? '<br><span class="nom">incl. desk run to PC</span>' : ''}</td><td>${c.ends}</td><td class="n">${c.est}</td><td class="n"><b>${fmtM(c.buy)}</b></td></tr>`;
-  document.getElementById('cables').innerHTML = t + '</table>';
-
-  const st = { variant, ...P, derived: { dockW: +L.dockW.toFixed(1), dockD: +L.dockD.toFixed(1), riserH: +L.riserH.toFixed(1), exitCables: L.exitCount, kbPortH: +kbPortH().toFixed(1), minTentForHub: L.minTent,
-    bays: Object.fromEntries(L.bays.map(b => [b.name, b.env])) },
-    warnings: L.warn, cables: Object.fromEntries(L.cables.map(c => [c.id, { est_mm: c.est, buy: fmtM(c.buy) }])) };
-  document.getElementById('state').textContent = JSON.stringify(st, null, 1);
-  window.__L = L;
-}
-
-function buildControls() {
-  const c = document.getElementById('controls');
-  let h = '<h3>Parameters</h3><div class="nom">orange = nominal: waiting on #10, or unchecked</div>';
-  for (const [k, lab, mn, mx, stp] of SLIDERS)
-    h += `<label${NOMINAL.has(k) ? ' class="nom"' : ''}>${lab}<span class="v" id="v_${k}">${P[k]}</span><input type="range" min="${mn}" max="${mx}" step="${stp}" value="${P[k]}" data-k="${k}"></label>`;
-  for (const [k, lab, opts] of SELECTS)
-    h += `<h3 style="margin-top:8px">${lab}</h3><select data-k="${k}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
-  c.innerHTML = h;
-  c.querySelectorAll('[data-k]').forEach(i => {
-    if (i.tagName === 'SELECT') i.value = P[i.dataset.k];
-    i.addEventListener('input', () => { const k = i.dataset.k; P[k] = i.type === 'range' ? +i.value : i.value;
-      const v = document.getElementById('v_' + k); if (v) v.textContent = i.value; render(); });
+const el = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
+const pts = p => p.map(([x,y]) => x.toFixed(2) + ',' + (-y).toFixed(2)).join(' ');
+const poly = (g, p, a) => el('polygon', { points:pts(p), ...a }, g);
+const text = (g, x, y, t, a = {}) => el('text', { x, y:-y, 'text-anchor':'middle', 'font-size':7, fill:'#23272b', ...a }, g, t);
+const slabPts = seatY => hull([...circle(0, seatY, GEO.seat_r + GEO.seat_wall), [-38.25,0],[38.25,0],[-38.25,8],[38.25,8]]);
+function armShapes(s, st, d) {
+  const f = place(s, st), feet = [[0,0],[0,-GEO.leg_spacing]].map(f), out = [];
+  out.push([[-9,0],[9,0],[9,-GEO.leg_spacing],[-9,-GEO.leg_spacing]].map(f));
+  feet.forEach((c, i) => {
+    out.push(circle(...c, GEO.pad_r));
+    const j = d.joints[i], n = Math.cos(j[2]), m = Math.sin(j[2]);
+    const J = ([x,y]) => [s*(j[0] + x*n - y*m), j[1] + x*m + y*n + st.deck];
+    out.push(hull([...circle(...c, 9), ...[[0,-9],[0,9],[1,-9],[1,9]].map(J)]));
+    out.push([[.5,-4],[-9,-6.5],[-9,6.5],[.5,4]].map(J));
   });
+  return { out, feet };
+}
+function draw() {
+  const svg = $('plan'), d = derive(S); svg.innerHTML = '';
+  const grid = el('g', { stroke:'#eef0f2', 'stroke-width':.5 }, svg);
+  for (let x = -240; x <= 240; x += 20) el('line', { x1:x, x2:x, y1:-170, y2:130 }, grid);
+  for (let y = -160; y <= 120; y += 20) el('line', { x1:-255, x2:255, y1:y, y2:y }, grid);
+
+  const dock = el('g', { fill:'#8fb3d9', stroke:'#587fa8', 'stroke-width':.5 }, svg);
+  poly(dock, shift(slabPts(d.seat_y), S.deck));
+  for (const s of [-1,1]) { const x = d.joints[1][0], y = d.bottom_joint_y + S.deck;
+    poly(dock, [[s*(x-13.3),y-12],[s*x,y-12],[s*x,y+12],[s*(x-13.3),y+12]]); }
+  poly(dock, shift(PLAT, S.deck));
+  for (const s of [-1,1]) {
+    const a = armShapes(s, S, d), g = el('g', { fill:'#b9cfe6', stroke:'none' }, svg);
+    a.out.forEach(p => poly(g, p, {}));
+    a.feet.forEach(c => el('circle', { cx:c[0], cy:-c[1], r:5.2, fill:'#587fa8' }, g));
+  }
+  const hit = d.deckSpace.d < P0.deckSpace.d - 3;
+  for (const s of [-1,1]) {
+    const g = el('g', { class:'drag', 'data-drag':'gap', 'data-s':s }, svg);
+    poly(g, HALF.map(place(s, S)), { fill: hit ? '#c0392b' : '#7b838b', 'fill-opacity':.24, stroke: hit ? '#a8261c' : '#626a72', 'stroke-width':1 });
+    const c = place(s, S)([35,-70]); text(g, c[0], c[1], (s < 0 ? 'Left' : 'Right') + ' Half');
+  }
+  let g = el('g', { class:'drag', 'data-drag':'mute' }, svg);
+  el('circle', { cx:0, cy:-muteY(S), r:GEO.mute_r, fill:'#f4f4f4', stroke:'#e0348a', 'stroke-width':2 }, g);
+  text(g, 0, muteY(S) - 2, 'MuteMe');
+  g = el('g', { class:'drag', 'data-drag':'deck' }, svg);
+  poly(g, shift(DECK, S.deck), { fill:'#33383d', stroke:'#111', 'stroke-width':.5 });
+  const t = rad(49.7), ky = v => -.11 + v*Math.cos(t) - 6.8*Math.sin(t);          // keys on the tilted face
+  for (let c = -2; c <= 2; c++) for (let r = 0; r < 3; r++) { const y0 = ky(10 + r*21) + S.deck, y1 = ky(27 + r*21) + S.deck;
+    el('rect', { x:c*20 - 8.5, y:-y1, width:17, height:y1-y0, rx:1.5, fill:'#66c4ee' }, g); }
+  text(g, 0, 68 + S.deck, 'Stream Deck', { fill:'#fff' });
+
+  // printed set, dashed
+  const gh = el('g', { fill:'none', stroke:'#23272b', 'stroke-width':.8, 'stroke-dasharray':'3 2.5', 'pointer-events':'none' }, svg);
+  if (S.gap !== PRINTED.gap || S.splay !== PRINTED.splay) for (const s of [-1,1]) poly(gh, HALF.map(place(s, PRINTED)));
+  if (S.deck) poly(gh, DECK, { stroke:'#d9822b', 'stroke-width':1.2 });
+  if (S.mute) el('circle', { cx:0, cy:-muteY(PRINTED), r:GEO.mute_r, stroke:'#d9822b', 'stroke-width':1.2 }, gh);
+  // where the Halves come closest to the Stream Deck
+  const n = d.deckSpace;
+  if (isFinite(n.d)) for (const s of [-1,1]) el('circle', { cx:s*(n.x0+n.x1)/2, cy:-n.y, r:4, fill:'none', stroke: hit ? '#a8261c' : '#d9822b', 'stroke-width':1.2, 'pointer-events':'none' }, svg);
+  text(svg, 0, 160, 'back');
+  report(d);
 }
 
-const cycle = d => { variant = KEYS[(KEYS.indexOf(variant) + d + KEYS.length) % KEYS.length]; render(); };
-document.getElementById('prev').onclick = () => cycle(-1);
-document.getElementById('next').onclick = () => cycle(1);
-addEventListener('keydown', e => { if (e.target.closest('input,textarea,select,[contenteditable]')) return; if (e.key === 'ArrowLeft') cycle(-1); if (e.key === 'ArrowRight') cycle(1); });
-document.getElementById('copy').onclick = () => {
-  const L = window.__L;
-  const md = `**Prototype ${variant}: ${VARIANTS[variant].name}** (tent ${P.tent}°, Splay ${P.splay}°, Gap ${P.gap} mm; nominal sizes)\n\n` +
-    `- Cable Exit: ${L.exitCount} (${L.exitSlots.map(s => s.n).join(', ')})\n- Dock ${L.dockW.toFixed(0)} × ${L.dockD.toFixed(0)} mm, Deck Riser ${L.riserH.toFixed(0)} mm\n` +
-    `- Neuron: ports "${P.neuPorts}", rotated ${P.neuRot}°, ${P.neuRA === 'yes' ? 'right-angle' : 'straight'} keyboard plugs · hub ports: ${P.hubFace}, cables at the ${P.hubEnd === 'W' ? 'left' : 'right'} end\n` +
-    L.bays.map(b => `- ${b.name} Bay with plug room: ${b.env} mm (device ${b.body})\n`).join('') +
-    (L.minTent != null ? `- Min tent angle for hub under Half: ${L.minTent > 60 ? '>60' : L.minTent}°\n` : '') +
-    L.warn.map(w => `- ⚠ ${w}\n`).join('') +
-    `\n| Cable | Ends | est. | buy |\n|---|---|---|---|\n` + L.cables.map(c => `| ${c.name} | ${c.ends} | ${c.est} mm | ${fmtM(c.buy)} |`).join('\n');
-  navigator.clipboard.writeText(md);
-};
-buildControls(); render();
+// ---- numbers ----
+const mm = v => (Math.abs(v) < .05 ? 0 : v).toFixed(1) + ' mm', sg = v => (v > .05 ? '+' : '') + mm(v);
+function report(d) {
+  const armsNew = S.gap !== PRINTED.gap || S.splay !== PRINTED.splay || S.deck !== 0 || d.bottom_joint_y !== GEO.bottom_joint_y;
+  const dockNew = d.seat_gap !== GEO.seat_gap;
+  $('reprint').innerHTML = !armsNew && !dockNew ? '<b class="ok">Nothing.</b> This is your printed set.'
+    : `<b>${[armsNew && 'Both Arms', dockNew && 'the Dock'].filter(Boolean).join(' and ').replace(/^t/, 'T')}.</b> ` +
+      (dockNew ? 'The MuteMe moved against the Stream Deck, and both sit in the Dock.' : 'Your printed Dock still fits.');
+  const row = (n, v, p) => `<tr><td>${n}<br><span class="hint">${Math.abs(v-p) < .05 ? 'same as printed' : sg(v-p) + ' from printed'}</span></td><td>${mm(v)}</td></tr>`;
+  const near = (n, v, p) => isFinite(v) ? row(n, v, p) : `<tr><td>${n}</td><td>clear</td></tr>`;
+  $('dist').innerHTML = near('Each Half to Stream Deck, tightest spot (estimate)', d.deckSpace.d, P0.deckSpace.d)
+    + near('Each Half to MuteMe, tightest spot (estimate)', d.muteSpace.d, P0.muteSpace.d)
+    + row('MuteMe to Stream Deck, seen from above', d.deckMute, P0.deckMute)
+    + row('Between the Bottom Leg tips', S.gap + 2*GEO.leg_spacing*Math.sin(rad(S.splay/2)), PRINTED.gap + 2*GEO.leg_spacing*Math.sin(rad(20)))
+    + row('Dock, front to back', d.dockLen, P0.dockLen)
+    + row('Both Arms on the bed, width', d.bedW, P0.bedW);
+  const m = [], ds = d.deckSpace.d - P0.deckSpace.d;
+  if (ds < -3) m.push(['warn', `The Halves are ${mm(-ds)} closer to the Stream Deck per side than on your printed set. They may touch. Raise the Gap, or use "Match printed spacing".`]);
+  else if (ds < -.05) m.push(['', `The Halves are ${mm(-ds)} closer to the Stream Deck per side than on your printed set. Check you have that much room there.`]);
+  if (d.padRoom < 0) m.push(['warn', 'The Top Leg pads run into the Dock. Raise the Gap.']);
+  if (d.seat_gap < 8) m.push(['warn', 'The MuteMe is too close to the Stream Deck platform. Move them apart.']);
+  if (d.seat_gap > 60) m.push(['warn', 'The MuteMe is farther from the platform than the model allows (60 mm).']);
+  if (d.seat_gap >= 8 && d.seat_gap < 26) m.push(['', 'The front joints move with the MuteMe here, so both the Dock and the Arms change.']);
+  if (d.bedW > 250 || d.dockLen > 250) m.push(['warn', 'Too big for the 256 mm bed.']);
+  $('msgs').innerHTML = (m.length ? m : [['ok', 'No problems found.']]).map(([c,t]) => `<div class="${c}">${t}</div>`).join('');
+  $('vals').textContent = `gap = ${S.gap};\nsplay = ${S.splay};\ndeck_forward = ${d.deck_forward || 0};\nseat_gap = ${d.seat_gap};\nbottom_joint_y = ${d.bottom_joint_y};`;
+  for (const [k] of CTL) { $('r_'+k).value = S[k]; if (document.activeElement !== $('n_'+k)) $('n_'+k).value = S[k]; }
+  $('link_mm').checked = S.link;
+  clearTimeout(hashTimer); hashTimer = setTimeout(saveHash, 400);                  // browsers limit how often the address may change
+}
+
+let hashTimer;
+function saveHash() { clearTimeout(hashTimer);
+  try { history.replaceState(null, '', '#' + ['gap','splay','deck','mute'].map(k => k + '=' + S[k]).join('&') + '&link=' + (S.link ? 1 : 0)); } catch (e) { /* sandboxed preview */ } }
+
+// ---- controls ----
+function set(k, v) {
+  if (!Number.isFinite(v)) return;
+  v = clampTo(k, Math.round(v));
+  if (S.link && (k === 'deck' || k === 'mute')) {                                 // keep their spacing
+    const o = k === 'deck' ? 'mute' : 'deck', off = S[o] - S[k];
+    v = Math.min(60, 60 - off, Math.max(-20, -20 - off, v)); S[o] = v + off;
+  }
+  S[k] = v; draw();
+}
+$('controls').innerHTML = CTL.map(([k,l,a,b,st,h]) =>
+  `<div class="ctl"><div class="top"><label for="n_${k}">${l}</label><input type="number" id="n_${k}" min="${a}" max="${b}" step="${st}"></div>
+   <input type="range" id="r_${k}" min="${a}" max="${b}" step="${st}" aria-label="${l}"><div class="hint">${h}</div></div>` +
+  (k === 'deck' ? '<label class="chk"><input type="checkbox" id="link_mm"><span>Move the MuteMe with it<br><span class="hint">Keeps your printed Dock. Only the Arms change.</span></span></label>' : '')).join('');
+for (const [k] of CTL) { $('r_'+k).oninput = e => set(k, +e.target.value);
+  $('n_'+k).onchange = e => { set(k, e.target.value === '' ? NaN : +e.target.value); e.target.value = S[k]; }; }
+$('link_mm').onchange = e => { S.link = e.target.checked; draw(); };
+$('reset').onclick = () => { S = { ...PRINTED }; draw(); };
+$('match').onclick = () => { const d = derive(S).deckSpace.d; if (isFinite(d)) set('gap', S.gap + Math.ceil(2*(P0.deckSpace.d - d) - .01)); };
+const copy = (b, t) => navigator.clipboard.writeText(t).then(() => 'Copied', () => 'Copy failed').then(m => { const o = b.dataset.t ??= b.textContent; b.textContent = m; setTimeout(() => b.textContent = o, 1200); });
+$('copy').onclick = e => copy(e.target, $('vals').textContent);
+$('link').onclick = e => { saveHash(); copy(e.target, location.href); };
+
+let drag = null;
+const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('plan').getScreenCTM().inverse()); return [p.x, -p.y]; };
+$('plan').addEventListener('pointerdown', e => { const g = e.target.closest('[data-drag]'); if (!g) return;
+  drag = { k:g.dataset.drag, s:+g.dataset.s, p:at(e), v:S[g.dataset.drag] }; $('plan').setPointerCapture(e.pointerId); e.preventDefault(); });
+$('plan').addEventListener('pointermove', e => { if (!drag) return; const p = at(e);
+  set(drag.k, drag.v + (drag.k === 'gap' ? 2*drag.s*(p[0]-drag.p[0]) : p[1]-drag.p[1])); });
+for (const t of ['pointerup','pointercancel']) $('plan').addEventListener(t, () => drag = null);
+
+function fromHash() { const q = new URLSearchParams(location.hash.slice(1)); S = { ...PRINTED };
+  for (const [k] of CTL) if (q.get(k) && Number.isFinite(+q.get(k))) S[k] = clampTo(k, +q.get(k));
+  if (q.has('link')) S.link = q.get('link') === '1'; }
+addEventListener('hashchange', () => { fromHash(); draw(); });
+fromHash(); draw();
 </script>
 </body>
 </html>
