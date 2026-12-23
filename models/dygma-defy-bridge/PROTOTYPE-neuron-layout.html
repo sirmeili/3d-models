@@ -45,7 +45,7 @@
     <label class="chk"><input type="checkbox" id="swap"><span>Swap the two middle cables<br><span class="hint">MuteMe on the left, computer on the right.</span></span></label>
     <div class="ctl"><label for="adapter">Computer plug</label>
       <select id="adapter"><option value="u">180° adapter, folded back over the Neuron</option><option value="l">Right-angle adapter, turning left</option><option value="r">Right-angle adapter, turning right</option><option value="n">No adapter</option></select></div>
-    <button id="center">Centered cables</button><button id="reset">Earlier V2 position</button>
+    <button id="center">Current V2 position</button><button id="reset">Earlier V2 position</button>
   </div>
   <div id="mid">
     <svg id="plan" viewBox="-190 -235 380 300" role="img" aria-label="Top view of the Dock with the Neuron and its cables"></svg>
@@ -76,7 +76,7 @@ const SOCK = [1,-1].map(s => [[62,10.5],[49.5,13],[49.5,31],[57,33]].map(([x,y])
 const HALF = [[-15.6,35.4],[-20,29.1],[-24.2,7.5],[-28.4,-14],[-31.5,-32.6],[-39,-48.2],[-46.2,-58.7],[-50.2,-72.2],[-44.9,-86.3],[81,-86],[100.3,-89],[109.9,-9.4],[66.9,25.2],[7.6,38.6]];
 const OUT = [[-N.w/2,N.l/2],[N.w/2,N.l/2],[N.w/2,-.5],[8,-10],[8,-N.l/2],[-N.w/2,-N.l/2]]; // logo up, computer port at +y
 const CTL = [['x','Left (-) or right (+)',-45,45,1],['y','Distance from the front edge',5,120,1],['turn','Turn (°)',0,359,1],['h','Dock height under the Stream Deck',22,34,1],['len','Keyboard cable length',200,600,10],['limit','Tightest bend you accept (radius)',10,60,1]];
-const CENTER = { ...V2, x:-20, y:43, mid:0 };   // best centered layout from a search over positions
+const CENTER = { ...V2, x:-8, y:29, turn:139, h:26, mid:0, swap:true };   // the position built into V2: keyboard cables leave symmetrically
 let S = { ...CENTER };
 const $ = id => document.getElementById(id), rad = d => d*Math.PI/180, R2 = 180/Math.PI;
 const COL = { L:'#7b4fc9', R:'#c2571a', pc:'#14805e', mm:'#c79200' };
