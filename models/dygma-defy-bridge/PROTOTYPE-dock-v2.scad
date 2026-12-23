@@ -2,15 +2,15 @@
 // Question: is it better with the Stream Deck 60 mm farther back, and with every Arm joint hidden under the Dock?
 // Changes from V1: Stream Deck 60 mm back with the MuteMe where it was, Gap 169, all four sockets open only
 // at the bottom and the sides (no joint blocks), Arms joined straight across from each foot, and the MuteMe's
-// cable in a groove under the Dock instead of a tunnel through it. The Neuron sits under the Stream Deck, loaded
-// from below: keyboard cables enter at the back, and a 180 deg adapter folds the computer cable back over the
-// Neuron so it leaves beside the MuteMe's, whose cable crosses over it. A small strap holds the Neuron in while the Dock is turned over.
+// cable under the Dock instead of a tunnel through it. The space under the Stream Deck is hollow, so either Neuron
+// fits: turn the Dock over, lay the Neuron and cables in, and snap the bottom panel on. Print the Dock with supports
+// under the hollow's flat ceiling only. A 180 deg adapter folds the computer cable back over the Neuron.
 // Between the MuteMe and the Stream Deck the Dock is a narrow neck at full height: it hides the MuteMe's plug, and
 // the cable runs level inside it and on over the Neuron. Plug the MuteMe in from below, with the Dock upside down.
 // Without the Arms the Dock is a plain stand for the Stream Deck and MuteMe. V1's Arms do not fit this Dock.
 // Axes: x = right, y = away from the typist, z = up. Platform front face is y = 0.
 
-part = "preview"; // [preview, section, dock, arms, print_arms, strap, test_joint, test_neuron, test_plug, stand, deck, mute, cable, neuron, legs, halves]
+part = "preview"; // [preview, section, dock, arms, print_arms, bottom, test_joint, test_snap, test_plug, stand, deck, mute, cable, neuron, legs, halves]
 
 /* [Devices] */
 mute_d = 59.5;     // measured
@@ -18,7 +18,7 @@ mute_h = 23.5;     // measured
 mute_plug_z = 5.75; // measured: underside of the plug above the MuteMe's bottom
 
 /* [Platform] */
-platform_h = 26;   // height the Stream Deck stand sits at; the MuteMe's cable crosses over the computer cable under it
+platform_h = 26;   // height the Stream Deck stand sits at; the 19 mm adapter lies in the hollow under it
 lip = 4;           // [1:0.25:4] depth of the stand recess; its walls flare with the stand
 margin = 4;        // rim width around the stand
 cable_gap = 24;    // [0:40] opening in the rim behind the stand, where its cable comes out
@@ -41,6 +41,17 @@ neck_w = 22;       // [16:50] narrowest part of the neck
 neck_from = 43;    // [30:60] length of the curve behind the MuteMe
 neck_to = 28;      // [10:40] length of the curve into the Stream Deck block
 
+/* [Hollow and snap-on bottom] */
+room_wall = 4.5;   // [3.5:0.5:8]
+ceiling = 3;       // [2:0.5:5]
+bottom_t = 2.4;    // the panel sits flush in the underside
+bottom_clear = 0.25; // [0.1:0.05:0.5] gap around the panel
+clip_bump = 0.8;   // [0.4:0.1:1.2] how far each clip's bump sticks out; bigger = holds harder
+clip_play = 0.2;   // gap between a clip and the wall
+clip_t = 1.4;
+clip_z = 12.5;     // height of the bump
+clip_w = 10;
+
 /* [Neuron, under the Stream Deck] */
 neuron_l = 46;     // measured
 neuron_w = 19.1;   // measured
@@ -53,15 +64,10 @@ kb_plug_w = 11.6;  // from a photo
 kb_plug_t = 7;     // GUESS
 kb_plug_l = 28;    // from a photo, with strain relief
 neuron_x = -8;     // middle of the Neuron
-neuron_y = 29;     // far enough forward that every plug ends under the platform
+neuron_y = 36;     // far enough forward that every plug ends under the platform
 neuron_turn = 139; // [125:160] 180 = the computer port faces the typist
-bay_clear = 0.6;   // [0.3:0.1:1.5]
 kb_exit = [40.4, 88.4]; // where the keyboard cables leave, mirrored left and right
-strap_a = [-29, 28.5];   // the strap's two pegs, either side of the Neuron
-strap_b = [13, 25.5];
-strap_t = 1.6;
-peg_d = 5;
-peg_clear = 0.05;  // per side; bigger = looser
+mouth_flare = 4;         // [0:6] how far the three cable openings widen at the back
 
 /* [Keyboard feet] */
 gap = 169;         // between the two Top Leg tips; changes the Arms only
@@ -229,6 +235,11 @@ module print_arms() {
 }
 // Neuron, adapter, plugs and the start of each cable
 module neuron() {
+  translate([0, 0, bottom_t]) neuron_parts();
+  color("#1d9e75") { z = concat(pc_z, [2.6]); q = concat(pc_path, [[3.5, plat_d + 30]]);
+    for (i = [0:len(q) - 2]) hull() for (k = [i, i + 1]) translate([q[k][0], q[k][1], z[k]]) sphere(d = 5, $fn = 24); }
+}
+module neuron_parts() {
   zm = adapter_below + neuron_t/2;
   nf() {
     color("#333") translate([0, 0, adapter_below]) linear_extrude(neuron_t) neuron_outline();
@@ -238,18 +249,14 @@ module neuron() {
     color("#7f77dd") { end_port() translate([0, -kb_plug_w/2, zm - kb_plug_t/2]) cube([kb_plug_l, kb_plug_w, kb_plug_t]);
       side_port() translate([0, -kb_plug_w/2, zm - kb_plug_t/2]) cube([kb_plug_l, kb_plug_w, kb_plug_t]); }
   }
-  color("#1d9e75") { z = concat(pc_z, [2.6]); q = concat(pc_path, [[3.5, plat_d + 30]]);
-    for (i = [0:len(q) - 2]) hull() for (k = [i, i + 1]) translate([q[k][0], q[k][1], z[k]]) sphere(d = 5, $fn = 24); }
 }
-// the real bay with thin walls and a thin roof: do the Neuron, adapter, plugs, cables and strap fit?
-module test_neuron() intersection() {
-  dock();
-  linear_extrude(max([for (p = mute_path) p[2]]) + cable_room + 1.2) intersection() {
-    offset(3) projection() intersection() { neuron_bay(); translate([-60, 6, 0]) cube([120, plat_d - 6, 30]); }
-    translate([-60, 4, 0]) square([120, 100]);
-  }
+// one side clip cut from the real Dock, and the piece of the panel that snaps into it
+module test_snap() {
+  c = clips[1];
+  module zone(h) translate([c[0], c[1], 0]) rotate(c[2]) translate([-12, -11, -1]) cube([30, 22, h + 1]);
+  intersection() { dock(); zone(17); }
+  translate([22, 0, 0]) intersection() { bottom(); zone(17); }
 }
-
 // the plug cover behind the MuteMe: can the plug be slid in from below?
 module test_plug() intersection() { dock(); translate([-19, seat_back - 8, 0]) cube([38, plug_room_l + 26, 40]); }
 
@@ -314,47 +321,57 @@ module cable_groove() {
 // Neuron frame: origin at its middle, computer port at +y, angled side port on +x (logo up).
 module nf() translate([neuron_x, neuron_y, 0]) rotate(neuron_turn) children();
 module neuron_outline() polygon([[-neuron_w/2, neuron_l/2], [neuron_w/2, neuron_l/2], [neuron_w/2, -0.5], [8, -10], [8, -neuron_l/2], [-neuron_w/2, -neuron_l/2]]);
-bay_top = adapter_h + bay_clear;
-plug_top = adapter_below + neuron_t/2 + kb_plug_t/2 + bay_clear;
 module end_port() translate([-0.7, -neuron_l/2, 0]) rotate(-90) children();   // +x points out of the port
 module side_port() translate([8.8, -5, 0]) rotate(-15.5) children();
 function to_dock(p) = [neuron_x + p[0]*cos(neuron_turn) - p[1]*sin(neuron_turn), neuron_y + p[0]*sin(neuron_turn) + p[1]*cos(neuron_turn)];
 // computer cable: from the folded plug to the middle of the back edge; the MuteMe's cable runs beside it
-pc_path = [to_dock([0, -4]), [0.5, 41], [3.8, 54], [4.2, 68], [3.5, plat_d + 3]];
-pc_z = [14.7, 14.7, 11.5, 8.5, 6.5];
-// x, y, height of the MuteMe's cable: level in the neck, up and over the computer cable, then down beside it
-mute_path = [[0, 1, cable_z], [0, 14, 17.5], [0, 26, 20.5], [-1, 46, 20.5], [-3.5, 62, 15], [-3.5, plat_d + 3, 9]];
-cable_room = 2.35;  // from the middle of the MuteMe's cable to the roof above it
-if (platform_h - max([for (p = mute_path) p[2]]) - cable_room < 2.5) echo("WARNING: less than 2.5 mm of roof over the cable crossing; raise platform_h");
-module post(x, y, d, h) translate([x, y, -1]) cylinder(d = d, h = h + 1, $fn = 32);
-module neuron_bay() {
-  nf() {
-    translate([0, 0, -1]) linear_extrude(bay_top + 1) offset(bay_clear) neuron_outline();
-    translate([-adapter_w/2 - bay_clear, 0, -1]) cube([adapter_w + 2*bay_clear, neuron_l/2 + adapter_out + 1.5, bay_top + 1]);
-    end_port() translate([-1, -kb_plug_w/2 - bay_clear, -1]) cube([kb_plug_l + 2, kb_plug_w + 2*bay_clear, plug_top + 1]);
-    side_port() translate([-1, -kb_plug_w/2 - bay_clear, -1]) cube([kb_plug_l + 2, kb_plug_w + 2*bay_clear, plug_top + 1]);
+pc_path = [to_dock([0, -4]), [0.5, 48], [3.8, 61], [4.2, 75], [3.5, plat_d + 3]];
+pc_z = [17.1, 18, 14.5, 9, 6];
+// x, y, height of the MuteMe's cable: level in the neck, then loose in the hollow
+mute_path = [[0, 1, cable_z], [0, 20, 14], [0, 34, 12.6], [0, 46, 12.6], [-2.5, 58, 11.5], [-3.5, 75, 8], [-3.5, plat_d + 3, 6]];
+kb_d = 15; kb_top = 12; kb_turn = 46;   // keyboard cable openings: width, height, heading
+mid_d = 16; mid_top = 14.5;             // middle opening
+// post with a domed top: hulls of these are tunnels with an arched roof, which prints without supports
+module dome(x, y, d, top) translate([x, y, 0]) { translate([0, 0, -1]) cylinder(d = d, h = top - d/2 + 1, $fn = 48); translate([0, 0, top - d/2]) sphere(d = d, $fn = 48); }
+// arched opening that widens like a trumpet toward p, heading a
+module mouth(p, a, d, top, l = 8) {
+  n = 8;
+  function at(i) = let (t = min(1, i/n), g = mouth_flare*(1 - sqrt(1 - t*t)), u = -l + l*i/n) [p[0] + u*cos(a), p[1] + u*sin(a), d + 2*g, top + g];
+  for (i = [0:n - 1]) hull() for (q = [at(i), at(i + 1)]) dome(q[0], q[1], q[2], q[3]);
+  hull() for (q = [at(n), at(3*n)]) dome(q[0], q[1], q[2], q[3]);
+}
+// ---- hollow ----
+room_top = platform_h - ceiling;
+module room_plan(grow = 0) difference() {
+  offset(-room_wall + grow) plat_outline();
+  // solid around the back Arm joints and in the corners in front of them
+  for (m = [-1, 1]) scale([m, 1]) translate([top_joint[0], top_joint[1]]) rotate(top_joint[2])
+    offset(delta = -grow) translate([-joint_l - 3.5, -joint_head/2 - 28.5]) square([joint_l + 10, joint_head + 32]);
+}
+// clips: [x, y, direction the wall faces] of the inside of the wall, right half
+clips = [[30, room_wall, -90], [side_x(50) - room_wall/cos(side_ang), 50, side_ang], [20, plat_d - room_wall, 90]];
+module at_clips() for (m = [-1, 1], c = clips) scale([m, 1, 1]) translate([c[0], c[1], 0]) rotate(c[2]) children();
+ledge = 2.2;       // step the panel rests on
+module hollow() {
+  translate([0, 0, -1]) linear_extrude(room_top + 1) room_plan();
+  translate([0, 0, -1]) linear_extrude(bottom_t + 0.2 + 1) room_plan(ledge);
+  at_clips() clip_bump_shape(clip_bump - clip_play + 0.25, clip_w + 1.5);
+  for (m = [0, 1]) mirror([m, 0, 0]) mouth(kb_exit, kb_turn, kb_d, kb_top);
+  mouth([0, plat_d + 0.3], 90, mid_d, mid_top);
+}
+// 45 deg ridge along the wall, x = 0 at the wall
+module clip_bump_shape(d, w) translate([0, w/2, clip_z]) rotate([90, 0, 0]) linear_extrude(w) polygon([[-0.6, -d - 0.6], [d, 0], [-0.6, d + 0.6]]);
+module bottom() {
+  linear_extrude(bottom_t) offset(-bottom_clear) room_plan(ledge);
+  at_clips() translate([-clip_play, 0, 0]) {
+    translate([-clip_t, -clip_w/2, bottom_t - eps]) cube([clip_t, clip_w, clip_z + 2 - bottom_t]);
+    clip_bump_shape(clip_bump, clip_w);
+    // stiffer root
+    translate([-clip_t + eps, clip_w/2, bottom_t - eps]) rotate([90, 0, 0]) linear_extrude(clip_w) polygon([[0, 0], [-1.2, 0], [0, 1.2]]);
   }
-  // keyboard cables: from the end of each plug to openings that mirror each other
-  for (m = [0, 1]) mirror([m, 0, 0]) hull() { post(kb_exit[0] - 3, kb_exit[1] - 9, 14, plug_top); post(kb_exit[0] + 4, kb_exit[1] + 14, 16, plug_top); }
-  hull() { nf() end_port() translate([kb_plug_l, -kb_plug_w/2 - bay_clear, -1]) cube([1, kb_plug_w + 2*bay_clear, plug_top + 1]); post(kb_exit[0] - 3, kb_exit[1] - 9, 14, plug_top); }
-  hull() { nf() side_port() translate([kb_plug_l, -kb_plug_w/2 - bay_clear, -1]) cube([1, kb_plug_w + 2*bay_clear, plug_top + 1]); post(-kb_exit[0] + 3, kb_exit[1] - 9, 14, plug_top); }
-  // the computer cable starts high and drops to the desk at the back
-  for (i = [0:len(pc_path) - 2]) hull() for (k = [i, i + 1]) post(pc_path[k][0], pc_path[k][1], k == 0 ? 9 : 7, min(bay_top, pc_z[k] + 5));
-  for (i = [0:len(mute_path) - 2]) hull() for (p = [mute_path[i], mute_path[i + 1]]) post(p[0], p[1], groove_w, p[2] + cable_room);
-  // both cables share one slot out of the back
-  hull() { for (x = [-3.5, 3.5]) { post(x, 62, 7, 15 + cable_room); post(x, plat_d + 3, 7, 9 + cable_room); } }
-  strap_frame() strap_shape(0.3, peg_clear, 0.2);
 }
-// strap: lies flush in the underside, across the Neuron and the MuteMe's cable; two pegs press into the Dock
-strap_l = norm(strap_b - strap_a);
-module strap_frame() translate([(strap_a[0] + strap_b[0])/2, (strap_a[1] + strap_b[1])/2, 0]) rotate(atan2(strap_b[1] - strap_a[1], strap_b[0] - strap_a[0])) children();
-module strap_shape(c = 0, pc = 0, up = 0) {
-  translate([-strap_l/2 - 4.5 - c, -5 - c, up ? -1 : 0]) cube([strap_l + 9 + 2*c, 10 + 2*c, strap_t + (up ? 1 + up : 0)]);
-  for (s = [-1, 1]) translate([s*strap_l/2, 0, 0]) { cylinder(d = peg_d + 2*pc, h = strap_t + 7 + (up ? 1 : -1)); if (!up) translate([0, 0, strap_t + 6 - eps]) cylinder(d1 = peg_d, d2 = peg_d - 1.6, h = 1); }
-}
-module strap() strap_frame() strap_shape();
-for (y = [-1, 1]) if (max(to_dock([-0.7 - y*kb_plug_w/2, -neuron_l/2 - kb_plug_l])[1], to_dock([8.8 + kb_plug_l*cos(15.5) + y*2, -5 - kb_plug_l*sin(15.5) - y*kb_plug_w/2])[1]) > plat_d - 1) echo("WARNING: a keyboard plug sticks out of the back; lower neuron_y");
-if (platform_h - bay_top < 2) echo("WARNING: less than 2 mm of roof over the Neuron's adapter");
+if (room_top - bottom_t - adapter_h < 1) echo("WARNING: the 180 deg adapter does not fit under the ceiling; raise platform_h");
+echo(str("Hollow: ", 2*(side_x(35) - room_wall), " mm wide in the middle, ", plat_d - 2*room_wall, " mm deep, ", room_top - bottom_t, " mm high"));
 
 module dock_body() difference() {
   union() {
@@ -363,7 +380,7 @@ module dock_body() difference() {
     front_body();
   }
   cable_groove();
-  neuron_bay();
+  hollow();
   // MuteMe seat
   translate([0, seat_y, slab_h - seat_depth]) cylinder(r = seat_r, h = 40);
 }
@@ -399,17 +416,17 @@ if (part == "dock") dock();
 else if (part == "arms") arms();
 else if (part == "print_arms") print_arms();
 else if (part == "test_joint") test_joint();
-else if (part == "test_neuron") test_neuron();
+else if (part == "test_snap") test_snap();
 else if (part == "test_plug") test_plug();
-else if (part == "strap") strap_shape();
-else if (part == "neuron") { neuron(); strap(); }
+else if (part == "bottom") bottom();
+else if (part == "neuron") neuron();
 else if (part == "legs") legs();
 else if (part == "halves") halves();
 else if (part == "stand") stand();
 else if (part == "deck") deck();
 else if (part == "mute") mute();
 else if (part == "cable") cable();
-else if (part == "preview") { color("#8fb3d9") bridge(); stand_in(); mute(); cable(); neuron(); strap(); legs(); }
+else if (part == "preview") { color("#8fb3d9") bridge(); stand_in(); mute(); cable(); neuron(); color("#6d93bd") bottom(); legs(); }
 else if (part == "section") {
   color("#8fb3d9") difference() { dock(); translate([0, -200, -1]) cube([200, 500, 200]); }
   cable();
