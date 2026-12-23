@@ -336,14 +336,28 @@ exit_top = bottom_t + exit_d + 0.1;   // the cables pass over the bottom panel
 // post with a domed top: hulls of these are tunnels with an arched roof, which prints without supports
 module dome(x, y, d, top) translate([x, y, 0]) { translate([0, 0, -1]) cylinder(d = d, h = top - d/2 + 1, $fn = 48); translate([0, 0, top - d/2]) sphere(d = d, $fn = 48); }
 // arched opening that widens like a trumpet toward p, heading a; n cables side by side
-module mouth(p, a, n = 1, l = 10) {
+// full = true gives the closed round shape, for the bottom panel's half
+module mouth(p, a, n = 1, l = 10, full = false) {
   k = 8;
   function at(i) = let (t = min(1, max(0, i - 4)/(k - 4)), g = mouth_flare*(1 - sqrt(1 - t*t))) [-l + l*i/k, exit_d + 2*g, exit_top + g];
-  module ring(q) for (y = n > 1 ? [-(n - 1)/2, (n - 1)/2] : [0]) dome(q[0], y*exit_d, q[1], q[2]);
+  module ring(q) for (y = n > 1 ? [-(n - 1)/2, (n - 1)/2] : [0]) if (full) translate([q[0], y*exit_d, q[2] - q[1]/2]) sphere(d = q[1], $fn = 48); else dome(q[0], y*exit_d, q[1], q[2]);
   translate([p[0], p[1], 0]) rotate(a) {
     for (i = [0:k - 1]) hull() { ring(at(i)); ring(at(i + 1)); }
     hull() { ring(at(k)); ring(at(3*k)); }
   }
+}
+// The openings split at their middle: the Dock has the top half, and blocks on the bottom panel fill in the lower half.
+exit_z = exit_top - exit_d/2;
+block_side = 1.6;      // how far each block reaches past the flared opening
+module block(n, from, to, c = 0) {
+  w = n*exit_d/2 + mouth_flare + block_side - c;
+  // sloped shoulders, so the Dock's side of the joint prints without supports
+  translate([from, 0, 0]) rotate([90, 0, 90]) linear_extrude(to - from)
+    polygon([[-w, c > 0 ? 0 : -1], [w, c > 0 ? 0 : -1], [w, exit_z - 1 - c], [w - 1, exit_z - c], [-w + 1, exit_z - c], [-w, exit_z - 1 - c]]);
+}
+module at_exits() {
+  for (m = [0, 1]) mirror([m, 0, 0]) { $n = 1; translate([kb_exit[0], kb_exit[1], 0]) rotate(kb_turn) children(); }
+  { $n = 2; translate([0, plat_d + 0.3, 0]) rotate(90) children(); }
 }
 // ---- hollow ----
 room_top = platform_h - ceiling;
@@ -363,11 +377,19 @@ module hollow() {
   at_clips() clip_bump_shape(clip_bump - clip_play + 0.25, clip_w + 1.5);
   for (m = [0, 1]) mirror([m, 0, 0]) mouth(kb_exit, kb_turn);
   mouth([0, plat_d + 0.3], 90, 2);
+  at_exits() block($n, -12, 20);
+  // finger notch at the front edge of the panel, hidden under the neck
+  translate([0, 0, -1]) linear_extrude(7) offset(3) square([10, 12], center = true);
 }
 // 45 deg ridge along the wall, x = 0 at the wall
 module clip_bump_shape(d, w) translate([0, w/2, clip_z]) rotate([90, 0, 0]) linear_extrude(w) polygon([[-0.6, -d - 0.6], [d, 0], [-0.6, d + 0.6]]);
 module bottom() {
   linear_extrude(bottom_t) offset(-bottom_clear) room_plan(ledge);
+  difference() {
+    intersection() { at_exits() block($n, -7, 15, 0.2); linear_extrude(20) plat_outline(); }
+    for (m = [0, 1]) mirror([m, 0, 0]) mouth(kb_exit, kb_turn, full = true);
+    mouth([0, plat_d + 0.3], 90, 2, full = true);
+  }
   at_clips() translate([-clip_play, 0, 0]) {
     translate([-clip_t, -clip_w/2, bottom_t - eps]) cube([clip_t, clip_w, clip_z + 2 - bottom_t]);
     clip_bump_shape(clip_bump, clip_w);
