@@ -29,7 +29,7 @@ seat_gap = 90;     // [40:100] space between the MuteMe and the Stream Deck plat
 /* [MuteMe cable, under the Dock] */
 groove_w = 7;      // [5:10] groove in the underside, from behind the MuteMe out through the back
 groove_h = 6;      // [4:7]
-clip_gap = 3.6;    // [2:0.2:7] opening between the nubs that keep the cable up in the groove; a little less than the cable (its thickness is a GUESS, 4 to 4.5)
+clip_gap = 3.6;    // [2:0.2:7] opening between the nubs that keep the cable up in the groove; a little less than the cable (measured: about 4)
 slot_w = 14;       // opening behind the MuteMe; the 11.5 x 6.1 plug goes up through it from below
 slot_l = 22;
 plug_out = 20;     // measured: how far the plug sticks out of the MuteMe
